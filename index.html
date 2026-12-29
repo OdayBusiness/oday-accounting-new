@@ -1,0 +1,3620 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>ODAY ACCOUNTING</title>
+<style>
+:root{--bg:#080e1c;--panel:#111b30;--panel2:#17243d;--line:#263550;--text:#edf3ff;--muted:#91a2bd;--green:#12b886;--blue:#648cff;--red:#ff6878;--gold:#f4bd62}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#1a3152 0,transparent 35%),radial-gradient(ellipse at 0 100%,#10312e 0,transparent 28%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;right:0;top:0;bottom:0;width:250px;background:#091323ed;border-left:1px solid var(--line);padding:20px 13px;overflow:auto;z-index:5;backdrop-filter:blur(20px)}
+.brand{display:flex;align-items:center;gap:12px;padding:7px 9px 23px;border-bottom:1px solid var(--line);margin-bottom:15px}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#20d5a0,#087b61);display:grid;place-items:center;color:#06231b;font-weight:900;font-size:23px}.brand b{display:block;font-size:14px}.brand small{color:var(--muted);font-size:10px}
+.nav-label{font-size:10px;color:#7185a6;padding:14px 12px 6px}.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:right;border:0;background:none;color:#aebbd1;padding:11px 13px;border-radius:11px;margin:2px 0;font-size:12px}.nav button:hover,.nav button.active{background:linear-gradient(90deg,#12b88625,#648cff18);color:white}.nav button.active{border-right:3px solid var(--green)}.ico{width:20px;text-align:center;color:#8ca8d0;font-size:16px}
+.main{margin-right:250px;padding:25px 28px 50px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;color:var(--muted);font-size:12px}.topright{display:flex;align-items:center;gap:10px}.pill{background:#172641;border:1px solid var(--line);border-radius:30px;padding:9px 13px;color:#c7d5eb;font-size:11px}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.pagehead h1{font-size:23px;margin:0 0 7px}.pagehead p{font-size:12px;color:var(--muted);margin:0}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(135deg,#20d5a0,#0c9874);color:#05231b;font-weight:bold;font-size:12px}.btn.secondary{background:#1a2b49;color:#dce8fa;border:1px solid var(--line)}.btn.danger{background:#512631;color:#ffdce0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}.stat,.panel{background:linear-gradient(145deg,#15233beF,#101a2eF2);border:1px solid var(--line);border-radius:17px;box-shadow:0 15px 45px #0002}.stat{padding:17px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.staticon{width:33px;height:33px;border-radius:10px;background:#12b88620;color:var(--green);display:grid;place-items:center}.stat strong{display:block;font-size:23px;margin:15px 0 5px}.stat small{font-size:10px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.panel{padding:18px;margin-bottom:15px}.panel h3{font-size:14px;margin:0 0 15px}.quick{display:flex;flex-wrap:wrap;gap:9px}.quick button{background:#1b2c49;border:1px solid var(--line);color:#dce8fa;border-radius:10px;padding:11px 14px;font-size:11px}.note{font-size:11px;color:var(--muted);line-height:2.1}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{background:#0b1629;border:1px solid #2a3b58;border-radius:9px;padding:10px 12px;color:var(--text);outline:none;width:100%;min-width:0}.field:focus{border-color:#12b886}.search{flex:1;min-width:180px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}th{background:#192944;color:#91a5c4;text-align:right;font-weight:500}th,td{padding:13px 11px;border-bottom:1px solid var(--line)}td{color:#dce6f6}tr:last-child td{border:0}.empty{text-align:center;padding:32px 10px;color:var(--muted);font-size:12px}.empty b{display:block;color:#dce8fa;font-size:14px;margin-bottom:8px}.mini{border:1px solid var(--line);background:#1b2c49;color:#dce8fa;border-radius:7px;padding:6px 9px;font-size:10px;margin-left:4px}.tag{display:inline-block;padding:5px 8px;border-radius:20px;background:#12b88620;color:#62ddb5;font-size:10px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.formgroup label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.modalback{position:fixed;inset:0;background:#020611c9;display:none;align-items:center;justify-content:center;padding:15px;z-index:20}.modal{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111d33;border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:0 25px 90px #0009}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h2{font-size:16px;margin:0}.modalfoot{display:flex;gap:8px;margin-top:18px}.toast{position:fixed;bottom:20px;left:20px;background:#153d34;border:1px solid #12b88666;color:#c9ffec;padding:12px 17px;border-radius:10px;display:none;z-index:30;font-size:12px}
+@media(max-width:950px){.sidebar{width:215px}.main{margin-right:215px;padding:20px 16px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.sidebar{width:65px;padding:12px 6px}.brand{justify-content:center;padding:5px 0 17px}.brand>div:last-child,.nav-label,.nav button span:last-child{display:none}.nav button{justify-content:center;padding:13px 4px}.ico{font-size:18px}.main{margin-right:65px;padding:15px 10px}.pagehead h1{font-size:18px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:18px}.grid2{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.topright .pill:first-child{display:none}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="brand"><div class="logo">O</div><div><b>ODAY ACCOUNTING</b><small>نظام الإدارة والمحاسبة</small></div></div>
+ <nav class="nav" id="nav">
+  <div class="nav-label">الرئيسية</div>
+  <button class="active" data-page="dashboard"><span class="ico">◈</span><span>لوحة التحكم</span></button>
+  <div class="nav-label">العمليات</div>
+  <button data-page="sales"><span class="ico">↗</span><span>المبيعات</span></button>
+  <button data-page="purchases"><span class="ico">↙</span><span>المشتريات</span></button>
+  <button data-page="returns"><span class="ico">⟲</span><span>المرتجعات</span></button>
+  <button data-page="vouchers"><span class="ico">▤</span><span>السندات</span></button>
+  <button data-page="inventory"><span class="ico">▦</span><span>المخزون</span></button>
+  <div class="nav-label">الأطراف والمصاريف</div>
+  <button data-page="customers"><span class="ico">♙</span><span>العملاء</span></button>
+  <button data-page="suppliers"><span class="ico">♧</span><span>الموردون</span></button>
+  <button data-page="expenses"><span class="ico">−</span><span>المصروفات</span></button>
+  <button data-page="payroll"><span class="ico">♧</span><span>الرواتب</span></button>
+  <button data-page="depreciation"><span class="ico">◷</span><span>الإهلاك</span></button>
+  <div class="nav-label">المحاسبة والتقارير</div>
+  <button data-page="journals"><span class="ico">≋</span><span>القيود</span></button>
+  <button data-page="accounts"><span class="ico">☷</span><span>دليل الحسابات</span></button>
+  <button data-page="trial"><span class="ico">⊞</span><span>ميزان المراجعة</span></button>
+  <button data-page="reports"><span class="ico">▥</span><span>التقارير</span></button>
+ </nav>
+</aside>
+<main class="main">
+ <div class="topbar"><span>ODAY / <span id="breadcrumb">لوحة التحكم</span></span><div class="topright"><span class="pill" id="today"></span><span class="pill">نسخة مستقلة جديدة</span></div></div>
+ <div id="content"></div>
+</main>
+<div class="modalback" id="modalback">
+ <div class="modal">
+  <div class="modalhead"><h2 id="modaltitle">إضافة سجل</h2><button class="btn secondary" onclick="closeModal()">إغلاق ✕</button></div>
+  <div id="modalbody"></div>
+  <div class="modalfoot"><button class="btn" onclick="saveRecord()">حفظ</button><button class="btn secondary" onclick="closeModal()">إلغاء</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const titles={
+ dashboard:"لوحة التحكم",sales:"المبيعات",purchases:"المشتريات",returns:"المرتجعات",
+ vouchers:"السندات",inventory:"المخزون",customers:"العملاء",suppliers:"الموردون",
+ expenses:"المصروفات",payroll:"الرواتب",depreciation:"الإهلاك",journals:"القيود",
+ accounts:"دليل الحسابات",trial:"ميزان المراجعة",reports:"التقارير"
+};
+const configs={
+ sales:{title:"فواتير المبيعات",desc:"إدارة فواتير البيع ومتابعة التحصيل",fields:[["number","رقم الفاتورة"],["party","العميل"],["date","التاريخ","date"],["total","الإجمالي","number"],["paid","المدفوع","number"],["status","الحالة"]]},
+ purchases:{title:"فواتير المشتريات",desc:"تسجيل المشتريات ومتابعة أرصدة الموردين",fields:[["number","رقم الفاتورة"],["party","المورد"],["date","التاريخ","date"],["total","الإجمالي","number"],["paid","المدفوع","number"],["status","الحالة"]]},
+ returns:{title:"المرتجعات",desc:"متابعة مرتجعات المبيعات والمشتريات",fields:[["number","رقم المرجع"],["party","الطرف"],["date","التاريخ","date"],["total","قيمة المرتجع","number"],["status","نوع المرتجع"]]},
+ vouchers:{title:"السندات",desc:"سندات القبض والصرف وحركة الصندوق والبنوك",fields:[["number","رقم السند"],["party","الطرف"],["date","التاريخ","date"],["total","المبلغ","number"],["status","نوع السند"]]},
+ inventory:{title:"المخزون",desc:"الأصناف والكميات وأسعار البيع والشراء",fields:[["number","رمز الصنف"],["party","اسم الصنف"],["date","التصنيف"],["total","سعر البيع","number"],["paid","الكمية","number"],["status","الوحدة"]]},
+ customers:{title:"العملاء",desc:"ملفات العملاء وبيانات التواصل",fields:[["number","رقم العميل"],["party","اسم العميل"],["date","رقم الهاتف"],["total","الرصيد","number"],["status","ملاحظات"]]},
+ suppliers:{title:"الموردون",desc:"ملفات الموردين وبيانات التواصل",fields:[["number","رقم المورد"],["party","اسم المورد"],["date","رقم الهاتف"],["total","الرصيد","number"],["status","ملاحظات"]]},
+ expenses:{title:"المصروفات",desc:"تسجيل المصروفات التشغيلية",fields:[["number","رقم المصروف"],["party","البيان"],["date","التاريخ","date"],["total","المبلغ","number"],["status","طريقة الدفع"]]},
+ payroll:{title:"الرواتب",desc:"إدارة رواتب ومستحقات الموظفين",fields:[["number","رقم الموظف"],["party","اسم الموظف"],["date","الشهر"],["total","الراتب","number"],["status","الحالة"]]},
+ depreciation:{title:"الإهلاك",desc:"متابعة الأصول وقيم الإهلاك",fields:[["number","رمز الأصل"],["party","اسم الأصل"],["date","تاريخ الشراء","date"],["total","قيمة الأصل","number"],["paid","مجمع الإهلاك","number"]]},
+ journals:{title:"القيود المحاسبية",desc:"سجل القيود اليومية",fields:[["number","رقم القيد"],["party","البيان"],["date","التاريخ","date"],["total","مدين","number"],["paid","دائن","number"],["status","الحالة"]]},
+ accounts:{title:"دليل الحسابات",desc:"دليل الحسابات وتصنيفاتها",fields:[["number","رمز الحساب"],["party","اسم الحساب"],["date","التصنيف"],["total","الرصيد","number"],["status","طبيعة الحساب"]]},
+ trial:{title:"ميزان المراجعة",desc:"عرض الأرصدة المدينة والدائنة",fields:[["number","رمز الحساب"],["party","اسم الحساب"],["total","مدين","number"],["paid","دائن","number"]]}
+};
+let page="dashboard",editingIndex=null;
+let data={};
+try{data=JSON.parse(localStorage.getItem("oday_accounting_new_v1")||"{}")}catch(e){data={}}
+function persist(){localStorage.setItem("oday_accounting_new_v1",JSON.stringify(data))}
+function list(p){if(!Array.isArray(data[p]))data[p]=[];return data[p]}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function cash(v){return (Number(v)||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₪"}
+function notify(t){let el=document.getElementById("toast");el.textContent=t;el.style.display="block";setTimeout(()=>el.style.display="none",2400)}
+document.getElementById("today").textContent=new Date().toLocaleDateString("ar",{year:"numeric",month:"long",day:"numeric"});
+document.getElementById("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)openPage(b.dataset.page)});
+function openPage(p){page=p;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));document.getElementById("breadcrumb").textContent=titles[p];render()}
+function render(){
+ if(page==="dashboard"){dashboard();return}
+ if(page==="reports"){reports();return}
+ let c=configs[page],arr=list(page);
+ let html=`<div class="pagehead"><div><h1>${c.title}</h1><p>${c.desc}</p></div><button class="btn" onclick="openForm()">＋ إضافة جديد</button></div>
+ <div class="panel"><div class="toolbar"><input id="search" class="field search" placeholder="ابحث في السجلات..." oninput="filterRows()"><span class="pill">${arr.length} سجل</span></div>
+ <div class="tablewrap"><table><thead><tr>${c.fields.map(f=>`<th>${f[1]}</th>`).join("")}<th>الإجراءات</th></tr></thead><tbody id="rows">${rowHtml(arr,c)}</tbody></table></div>
+ ${arr.length?"":'<div class="empty"><b>لا توجد سجلات حتى الآن</b>ابدأ بإضافة أول سجل لهذا القسم.</div>'}</div>`;
+ document.getElementById("content").innerHTML=html;
+}
+function rowHtml(arr,c){return arr.map((r,i)=>`<tr>${c.fields.map(f=>`<td>${f[0]==="total"||f[0]==="paid"?cash(r[f[0]]):esc(r[f[0]]||"—")}</td>`).join("")}<td><button class="mini" onclick="editRecord(${i})">تعديل</button><button class="mini" onclick="deleteRecord(${i})">حذف</button></td></tr>`).join("")}
+function filterRows(){let q=document.getElementById("search").value.toLowerCase();document.querySelectorAll("#rows tr").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?"":"none")}
+function dashboard(){
+ let all=Object.values(data).filter(Array.isArray).flat();
+ let total=all.reduce((s,r)=>s+(Number(r.total)||0),0);
+ let count=p=>list(p).length;
+ document.getElementById("content").innerHTML=`
+ <div class="pagehead"><div><h1>أهلاً بك في ODAY ACCOUNTING</h1><p>نظام إدارة أعمالك ومتابعة الأقسام المالية</p></div><span class="pill">لوحة التحكم</span></div>
+ <div class="stats">
+ <div class="stat"><div class="stathead">عدد السجلات <span class="staticon">▦</span></div><strong>${all.length}</strong><small>السجلات المحفوظة محلياً</small></div>
+ <div class="stat"><div class="stathead">مجموع القيم المدخلة <span class="staticon">₪</span></div><strong>${cash(total)}</strong><small>مجموع حقول القيمة المسجلة</small></div>
+ <div class="stat"><div class="stathead">فواتير المبيعات <span class="staticon">↗</span></div><strong>${count("sales")}</strong><small>عدد السجلات</small></div>
+ <div class="stat"><div class="stathead">فواتير المشتريات <span class="staticon">↙</span></div><strong>${count("purchases")}</strong><small>عدد السجلات</small></div>
+ </div>
+ <div class="grid2"><div class="panel"><h3>الوصول السريع</h3><div class="quick">${["sales","purchases","returns","vouchers","inventory","customers","suppliers","expenses"].map(p=>`<button onclick="openPage('${p}')">${titles[p]}</button>`).join("")}</div><div class="empty"><b>مساحة العمل</b>اختر القسم من القائمة لعرض سجلاته.</div></div>
+ <div class="panel"><h3>حالة النظام</h3><p class="note">الواجهة الجديدة مستقلة عن النظام السابق. البيانات التي تدخلها هنا تحفظ في متصفح هذا الجهاز فقط. الربط السحابي والصلاحيات والقيود المحاسبية التلقائية لم يتم تفعيلها بعد.</p><span class="tag">تشغيل محلي</span></div></div>
+ <div class="panel"><h3>الأقسام المستقلة</h3><div class="quick">${Object.keys(titles).filter(p=>p!=="dashboard").map(p=>`<button onclick="openPage('${p}')">${titles[p]}</button>`).join("")}</div></div>`;
+}
+function reports(){
+ let pages=Object.keys(configs);
+ let total=pages.reduce((s,p)=>s+list(p).reduce((x,r)=>x+(Number(r.total)||0),0),0);
+ document.getElementById("content").innerHTML=`<div class="pagehead"><div><h1>التقارير</h1><p>مركز عرض ملخصات السجلات المدخلة</p></div></div><div class="stats"><div class="stat"><div class="stathead">إجمالي قيمة السجلات</div><strong>${cash(total)}</strong><small>قيمة تجميعية وليست أرباحاً محاسبية</small></div><div class="stat"><div class="stathead">عدد الأقسام ذات البيانات</div><strong>${pages.filter(p=>list(p).length).length}</strong><small>من أصل ${pages.length} قسماً</small></div></div><div class="panel"><h3>ملخص الأقسام</h3><div class="tablewrap"><table><thead><tr><th>القسم</th><th>عدد السجلات</th><th>مجموع القيمة</th></tr></thead><tbody>${pages.map(p=>`<tr><td>${configs[p].title}</td><td>${list(p).length}</td><td>${cash(list(p).reduce((s,r)=>s+(Number(r.total)||0),0))}</td></tr>`).join("")}</tbody></table></div><p class="note">هذه ملخصات لبيانات محلية مدخلة يدوياً، وليست قوائم مالية معتمدة أو ميزان مراجعة محاسبياً.</p></div>`;
+}
+function openForm(index=null){
+ editingIndex=index;let c=configs[page],r=index===null?{}:list(page)[index];
+ document.getElementById("modaltitle").textContent=(index===null?"إضافة ":"تعديل ")+c.title;
+ document.getElementById("modalbody").innerHTML=`<div class="formgrid">${c.fields.map(f=>`<div class="formgroup"><label>${f[1]}</label><input class="field" id="field_${f[0]}" type="${f[2]||"text"}" value="${esc(r[f[0]]??"")}" placeholder="${f[1]}"></div>`).join("")}</div>`;
+ document.getElementById("modalback").style.display="flex";
+}
+function closeModal(){document.getElementById("modalback").style.display="none"}
+function saveRecord(){
+ let r={};for(let f of configs[page].fields){let el=document.getElementById("field_"+f[0]);r[f[0]]=el.value}
+ if(editingIndex===null)list(page).push(r);else list(page)[editingIndex]=r;
+ persist();closeModal();render();notify("تم حفظ السجل على هذا الجهاز");
+}
+function editRecord(i){openForm(i)}
+function deleteRecord(i){if(!confirm("هل أنت متأكد من حذف هذا السجل؟"))return;list(page).splice(i,1);persist();render();notify("تم حذف السجل")}
+render();
+
+/* ODAY ACCOUNTING — PART 2: INVOICE BUILDER */
+const odayOldRender = render;
+const odayOldOpenForm = openForm;
+const odayOldSaveRecord = saveRecord;
+
+let odayInvoiceLines = [];
+
+function odayIsInvoicePage(){
+ return page === "sales" || page === "purchases";
+}
+
+function odayInvoiceTotal(){
+ return odayInvoiceLines.reduce((s,x)=>s+(Number(x.qty)||0)*(Number(x.price)||0),0);
+}
+
+function odayInvoiceLineHTML(x,i){
+ return `
+ <div class="formgrid" style="padding:12px;background:#0b1629;border:1px solid #2a3b58;border-radius:12px;margin-bottom:10px">
+  <div class="formgroup">
+   <label>اسم الصنف</label>
+   <input class="field" value="${esc(x.name)}" placeholder="اسم الصنف" oninput="odayInvoiceLines[${i}].name=this.value">
+  </div>
+  <div class="formgroup">
+   <label>الكمية</label>
+   <input class="field" type="number" min="0" step="0.01" value="${x.qty}" oninput="odayInvoiceLines[${i}].qty=this.value;odayUpdateInvoiceTotal()">
+  </div>
+  <div class="formgroup">
+   <label>سعر الوحدة</label>
+   <input class="field" type="number" min="0" step="0.01" value="${x.price}" oninput="odayInvoiceLines[${i}].price=this.value;odayUpdateInvoiceTotal()">
+  </div>
+  <div class="formgroup" style="display:flex;align-items:end">
+   <button class="btn danger" type="button" onclick="odayRemoveInvoiceLine(${i})">حذف الصنف</button>
+  </div>
+ </div>`;
+}
+
+function odayUpdateInvoiceLines(){
+ const box=document.getElementById("odayInvoiceLines");
+ if(box)box.innerHTML=odayInvoiceLines.map(odayInvoiceLineHTML).join("");
+ odayUpdateInvoiceTotal();
+}
+
+function odayAddInvoiceLine(){
+ odayInvoiceLines.push({name:"",qty:1,price:0});
+ odayUpdateInvoiceLines();
+}
+
+function odayRemoveInvoiceLine(i){
+ odayInvoiceLines.splice(i,1);
+ odayUpdateInvoiceLines();
+}
+
+function odayUpdateInvoiceTotal(){
+ const subtotal=odayInvoiceTotal();
+ const discount=Number(document.getElementById("odayDiscount")?.value)||0;
+ const total=Math.max(0,subtotal-discount);
+ const paid=Number(document.getElementById("odayPaid")?.value)||0;
+ const subtotalEl=document.getElementById("odaySubtotal");
+ const totalEl=document.getElementById("odayTotal");
+ const remainEl=document.getElementById("odayRemain");
+ if(subtotalEl)subtotalEl.textContent=cash(subtotal);
+ if(totalEl)totalEl.textContent=cash(total);
+ if(remainEl)remainEl.textContent=cash(Math.max(0,total-paid));
+}
+
+function odayInvoiceForm(index=null){
+ editingIndex=index;
+ const old=index===null?null:list(page)[index];
+ odayInvoiceLines=old&&Array.isArray(old.items)
+  ?old.items.map(x=>({...x}))
+  :[{name:"",qty:1,price:0}];
+
+ document.getElementById("modaltitle").textContent=
+  (index===null?"إنشاء ":"تعديل ")+(page==="sales"?"فاتورة مبيعات":"فاتورة مشتريات");
+
+ document.getElementById("modalbody").innerHTML=`
+ <div class="formgrid">
+  <div class="formgroup">
+   <label>رقم الفاتورة</label>
+   <input class="field" id="odayNumber" value="${esc(old?.number||"")}">
+  </div>
+  <div class="formgroup">
+   <label>${page==="sales"?"اسم العميل":"اسم المورد"}</label>
+   <input class="field" id="odayParty" value="${esc(old?.party||"")}" placeholder="اسم الطرف">
+  </div>
+  <div class="formgroup">
+   <label>تاريخ الفاتورة</label>
+   <input class="field" type="date" id="odayDate" value="${esc(old?.date||new Date().toISOString().slice(0,10))}">
+  </div>
+  <div class="formgroup">
+   <label>طريقة الدفع</label>
+   <select class="field" id="odayMethod">
+    <option value="نقدي">نقدي</option>
+    <option value="فيزا">فيزا</option>
+    <option value="بنك">بنك</option>
+    <option value="ذمم">آجل / ذمم</option>
+   </select>
+  </div>
+  <div class="formgroup">
+   <label>الخصم</label>
+   <input class="field" type="number" min="0" step="0.01" id="odayDiscount" value="${old?.discount||0}" oninput="odayUpdateInvoiceTotal()">
+  </div>
+  <div class="formgroup">
+   <label>المبلغ المدفوع</label>
+   <input class="field" type="number" min="0" step="0.01" id="odayPaid" value="${old?.paid||0}" oninput="odayUpdateInvoiceTotal()">
+  </div>
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px">
+  <b style="font-size:13px">أصناف الفاتورة</b>
+  <button type="button" class="btn secondary" onclick="odayAddInvoiceLine()">＋ إضافة صنف</button>
+ </div>
+ <div id="odayInvoiceLines"></div>
+ <div class="panel" style="margin-top:15px;background:#0b1629">
+  <div style="display:flex;justify-content:space-between;margin:9px 0;font-size:12px"><span>المجموع قبل الخصم</span><b id="odaySubtotal">0.00 ₪</b></div>
+  <div style="display:flex;justify-content:space-between;margin:9px 0;font-size:13px"><span>الإجمالي النهائي</span><b id="odayTotal" style="color:#20d5a0">0.00 ₪</b></div>
+  <div style="display:flex;justify-content:space-between;margin:9px 0;font-size:12px"><span>المتبقي</span><b id="odayRemain">0.00 ₪</b></div>
+ </div>
+ <div class="formgroup" style="margin-top:12px">
+  <label>ملاحظات</label>
+  <textarea class="field" id="odayNotes" rows="2">${esc(old?.notes||"")}</textarea>
+ </div>`;
+
+ document.getElementById("odayMethod").value=old?.method||"نقدي";
+ odayUpdateInvoiceLines();
+ document.getElementById("modalback").style.display="flex";
+}
+
+function odaySaveInvoice(){
+ const number=document.getElementById("odayNumber").value.trim();
+ const party=document.getElementById("odayParty").value.trim();
+ const date=document.getElementById("odayDate").value;
+ const method=document.getElementById("odayMethod").value;
+ const discount=Number(document.getElementById("odayDiscount").value)||0;
+ const paid=Number(document.getElementById("odayPaid").value)||0;
+ const notes=document.getElementById("odayNotes").value.trim();
+
+ const items=odayInvoiceLines.map(x=>({
+  name:String(x.name||"").trim(),
+  qty:Number(x.qty)||0,
+  price:Number(x.price)||0
+ }));
+
+ if(!number||!party||!date){
+  alert("أدخل رقم الفاتورة والطرف والتاريخ");
+  return;
+ }
+ if(!items.length||items.some(x=>!x.name||x.qty<=0||x.price<0)){
+  alert("أدخل صنفاً صحيحاً مع كمية وسعر صالحين");
+  return;
+ }
+
+ const subtotal=items.reduce((s,x)=>s+x.qty*x.price,0);
+ if(discount<0||discount>subtotal){
+  alert("قيمة الخصم غير صحيحة");
+  return;
+ }
+ const total=subtotal-discount;
+ if(paid<0||paid>total){
+  alert("المبلغ المدفوع يجب ألا يتجاوز إجمالي الفاتورة");
+  return;
+ }
+ const invoice={
+  number,party,date,method,discount,paid,subtotal,total,
+  remaining:total-paid,
+  status:paid>=total?"مدفوعة":paid>0?"مدفوعة جزئياً":"غير مدفوعة",
+  notes,items
+ };
+
+ const arr=list(page);
+ if(editingIndex===null)arr.push(invoice);
+ else arr[editingIndex]=invoice;
+
+ persist();
+ closeModal();
+ render();
+ notify("تم حفظ الفاتورة محلياً");
+}
+
+function odayInvoiceTable(){
+ const arr=list(page);
+ return `
+ <div class="pagehead">
+  <div>
+   <h1>${page==="sales"?"فواتير المبيعات":"فواتير المشتريات"}</h1>
+   <p>فواتير تفصيلية تشمل الأصناف والكميات والأسعار والدفعات</p>
+  </div>
+  <button class="btn" onclick="odayInvoiceForm()">＋ فاتورة جديدة</button>
+ </div>
+ <div class="panel">
+  <div class="toolbar">
+   <input class="field search" id="search" placeholder="ابحث برقم الفاتورة أو اسم الطرف..." oninput="filterRows()">
+   <span class="pill">${arr.length} فاتورة</span>
+  </div>
+  <div class="tablewrap">
+   <table>
+    <thead><tr>
+     <th>رقم الفاتورة</th><th>${page==="sales"?"العميل":"المورد"}</th>
+     <th>التاريخ</th><th>الأصناف</th><th>الإجمالي</th>
+     <th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>الإجراءات</th>
+    </tr></thead>
+    <tbody id="rows">
+     ${arr.map((r,i)=>`
+      <tr>
+       <td>${esc(r.number)}</td>
+       <td>${esc(r.party)}</td>
+       <td>${esc(r.date)}</td>
+       <td>${Array.isArray(r.items)?r.items.length:0}</td>
+       <td>${cash(r.total)}</td>
+       <td>${cash(r.paid)}</td>
+       <td>${cash(r.remaining)}</td>
+       <td><span class="tag">${esc(r.status||"مسجلة")}</span></td>
+       <td>
+        <button class="mini" onclick="odayShowInvoice(${i})">عرض</button>
+        <button class="mini" onclick="odayInvoiceForm(${i})">تعديل</button>
+        <button class="mini" onclick="deleteRecord(${i})">حذف</button>
+       </td>
+      </tr>`).join("")}
+    </tbody>
+   </table>
+  </div>
+  ${arr.length?"":'<div class="empty"><b>لا توجد فواتير بعد</b>أنشئ أول فاتورة من الزر بالأعلى.</div>'}
+ </div>`;
+}
+
+function odayShowInvoice(i){
+ const r=list(page)[i];
+ const lines=(r.items||[]).map(x=>`
+  <tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${cash(x.price)}</td><td>${cash(x.qty*x.price)}</td></tr>`).join("");
+ document.getElementById("modaltitle").textContent="تفاصيل الفاتورة "+r.number;
+ document.getElementById("modalbody").innerHTML=`
+ <p class="note">الطرف: ${esc(r.party)} — التاريخ: ${esc(r.date)}</p>
+ <div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${lines}</tbody></table></div>
+ <div class="panel" style="margin-top:15px">
+  <p>المجموع: <b>${cash(r.subtotal)}</b></p>
+  <p>الخصم: <b>${cash(r.discount)}</b></p>
+  <p>الإجمالي: <b>${cash(r.total)}</b></p>
+  <p>المدفوع: <b>${cash(r.paid)}</b></p>
+  <p>المتبقي: <b>${cash(r.remaining)}</b></p>
+  <p>طريقة الدفع: <b>${esc(r.method)}</b></p>
+  <p>ملاحظات: ${esc(r.notes||"—")}</p>
+ </div>`;
+ document.getElementById("modalback").style.display="flex";
+}
+
+render=function(){
+ if(odayIsInvoicePage()){
+  document.getElementById("content").innerHTML=odayInvoiceTable();
+ }else{
+  odayOldRender();
+ }
+};
+
+openForm=function(index=null){
+ if(odayIsInvoicePage())odayInvoiceForm(index);
+ else odayOldOpenForm(index);
+};
+
+saveRecord=function(){
+ if(odayIsInvoicePage())odaySaveInvoice();
+ else odayOldSaveRecord();
+};
+
+render();
+/* =====================================
+   ODAY ACCOUNTING - PART 3
+   INVENTORY MANAGEMENT
+===================================== */
+
+const inventoryFields = [
+  { key: 'name', label: 'اسم الصنف', required: true },
+  { key: 'barcode', label: 'الباركود' },
+  { key: 'category', label: 'التصنيف' },
+  { key: 'unit', label: 'الوحدة' },
+  { key: 'purchasePrice', label: 'سعر الشراء', type: 'number' },
+  { key: 'salePrice', label: 'سعر البيع', type: 'number' },
+  { key: 'quantity', label: 'الكمية الحالية', type: 'number' },
+  { key: 'minQuantity', label: 'حد التنبيه', type: 'number' }
+];
+
+function odayGetInventory() {
+  return JSON.parse(localStorage.getItem('oday_inventory') || '[]');
+}
+
+function odaySaveInventory(items) {
+  localStorage.setItem('oday_inventory', JSON.stringify(items));
+}
+
+function odayGetStockMovements() {
+  return JSON.parse(localStorage.getItem('oday_stock_movements') || '[]');
+}
+
+function odaySaveStockMovement(item, type, quantity, note = '') {
+  const movements = odayGetStockMovements();
+
+  movements.unshift({
+    id: Date.now(),
+    itemId: item.id,
+    itemName: item.name,
+    type,
+    quantity: Number(quantity),
+    date: new Date().toISOString(),
+    note
+  });
+
+  localStorage.setItem('oday_stock_movements', JSON.stringify(movements));
+}
+
+function odayAddInventoryItem(data) {
+  const items = odayGetInventory();
+
+  const item = {
+    id: Date.now(),
+    name: data.name || '',
+    barcode: data.barcode || '',
+    category: data.category || '',
+    unit: data.unit || 'قطعة',
+    purchasePrice: Number(data.purchasePrice) || 0,
+    salePrice: Number(data.salePrice) || 0,
+    quantity: Number(data.quantity) || 0,
+    minQuantity: Number(data.minQuantity) || 0
+  };
+
+  items.push(item);
+  odaySaveInventory(items);
+
+  if (item.quantity > 0) {
+    odaySaveStockMovement(item, 'رصيد افتتاحي', item.quantity);
+  }
+
+  return item;
+}
+
+function odayUpdateInventoryItem(id, data) {
+  const items = odayGetInventory();
+  const index = items.findIndex(x => String(x.id) === String(id));
+
+  if (index < 0) return false;
+
+  const old = items[index];
+  const newQuantity = Number(data.quantity);
+
+  if (Number.isFinite(newQuantity) && newQuantity !== old.quantity) {
+    const difference = newQuantity - old.quantity;
+    odaySaveStockMovement(
+      old,
+      difference > 0 ? 'تسوية زيادة' : 'تسوية نقص',
+      Math.abs(difference)
+    );
+  }
+
+  items[index] = {
+    ...old,
+    ...data,
+    purchasePrice: Number(data.purchasePrice ?? old.purchasePrice) || 0,
+    salePrice: Number(data.salePrice ?? old.salePrice) || 0,
+    quantity: Number.isFinite(newQuantity) ? newQuantity : old.quantity,
+    minQuantity: Number(data.minQuantity ?? old.minQuantity) || 0
+  };
+
+  odaySaveInventory(items);
+  return true;
+}
+
+function odayChangeStock(id, quantity, type, note = '') {
+  const items = odayGetInventory();
+  const item = items.find(x => String(x.id) === String(id));
+
+  if (!item) return false;
+
+  quantity = Number(quantity);
+
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    alert('أدخل كمية صحيحة');
+    return false;
+  }
+
+  if (type === 'صرف' && item.quantity < quantity) {
+    alert('الكمية المتوفرة غير كافية');
+    return false;
+  }
+
+  item.quantity += type === 'إضافة' ? quantity : -quantity;
+
+  odaySaveInventory(items);
+  odaySaveStockMovement(item, type, quantity, note);
+
+  return true;
+}
+
+function odayInventorySummary() {
+  const items = odayGetInventory();
+
+  return {
+    count: items.length,
+    quantity: items.reduce((s, x) => s + Number(x.quantity || 0), 0),
+    low: items.filter(x =>
+      Number(x.quantity) <= Number(x.minQuantity)
+    ),
+    value: items.reduce((s, x) =>
+      s + Number(x.quantity || 0) * Number(x.purchasePrice || 0), 0)
+  };
+}
+
+function odayInventoryReport() {
+  const items = odayGetInventory();
+  const movements = odayGetStockMovements();
+
+  console.table(items);
+  console.table(movements);
+
+  return {
+    items,
+    movements,
+    summary: odayInventorySummary()
+  };
+}
+
+function odayRenderInventory() {
+  const items = odayGetInventory();
+  const summary = odayInventorySummary();
+
+  const rows = items.map(item => `
+    <tr>
+      <td>${esc(item.name)}</td>
+      <td>${esc(item.barcode)}</td>
+      <td>${esc(item.category)}</td>
+      <td>${Number(item.quantity)}</td>
+      <td>${Number(item.purchasePrice).toFixed(2)}</td>
+      <td>${Number(item.salePrice).toFixed(2)}</td>
+      <td>${Number(item.quantity) <= Number(item.minQuantity)
+        ? '⚠️ منخفض'
+        : 'متوفر'}</td>
+    </tr>
+  `).join('');
+
+  return `
+    <div class="grid">
+      <div class="card"><h3>عدد الأصناف</h3><h2>${summary.count}</h2></div>
+      <div class="card"><h3>إجمالي الكميات</h3><h2>${summary.quantity}</h2></div>
+      <div class="card"><h3>قيمة المخزون</h3><h2>${summary.value.toFixed(2)}</h2></div>
+      <div class="card"><h3>أصناف منخفضة</h3><h2>${summary.low.length}</h2></div>
+    </div>
+
+    <div class="card">
+      <h3>الأصناف المخزنية</h3>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>الصنف</th><th>الباركود</th><th>التصنيف</th>
+              <th>الكمية</th><th>سعر الشراء</th>
+              <th>سعر البيع</th><th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody>${rows || '<tr><td colspan="7">لا توجد أصناف</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.odayGetInventory = odayGetInventory;
+window.odayAddInventoryItem = odayAddInventoryItem;
+window.odayUpdateInventoryItem = odayUpdateInventoryItem;
+window.odayChangeStock = odayChangeStock;
+window.odayInventoryReport = odayInventoryReport;
+window.odayRenderInventory = odayRenderInventory;
+/* =====================================
+   ODAY ACCOUNTING - PART 4
+   ACCOUNTING ENGINE
+===================================== */
+
+const ODAY_ACCOUNTS = [
+  { code: '1110', name: 'الصندوق', type: 'asset' },
+  { code: '1120', name: 'البنك', type: 'asset' },
+  { code: '1130', name: 'الفيزا', type: 'asset' },
+  { code: '1200', name: 'العملاء', type: 'asset' },
+  { code: '1300', name: 'المخزون', type: 'asset' },
+  { code: '2100', name: 'الموردون', type: 'liability' },
+  { code: '3100', name: 'رأس المال', type: 'equity' },
+  { code: '4100', name: 'المبيعات', type: 'revenue' },
+  { code: '5100', name: 'تكلفة البضاعة المباعة', type: 'expense' },
+  { code: '5200', name: 'المصروفات', type: 'expense' }
+];
+
+function odayGetAccounts() {
+  return JSON.parse(localStorage.getItem('oday_accounts') || 'null')
+    || ODAY_ACCOUNTS;
+}
+
+function odaySaveAccounts(accounts) {
+  localStorage.setItem('oday_accounts', JSON.stringify(accounts));
+}
+
+function odayGetJournalEntries() {
+  return JSON.parse(localStorage.getItem('oday_journal_entries') || '[]');
+}
+
+function odaySaveJournalEntries(entries) {
+  localStorage.setItem('oday_journal_entries', JSON.stringify(entries));
+}
+
+function odayAddAccount(code, name, type) {
+  const accounts = odayGetAccounts();
+
+  if (!code || !name || accounts.some(a => a.code === code)) {
+    alert('رمز الحساب مستخدم أو البيانات ناقصة');
+    return false;
+  }
+
+  accounts.push({ code, name, type });
+  odaySaveAccounts(accounts);
+  return true;
+}
+
+function odayPostJournalEntry(description, lines, date = new Date().toISOString().slice(0, 10)) {
+  const accounts = odayGetAccounts();
+
+  if (!description || !Array.isArray(lines) || lines.length < 2) {
+    alert('بيانات القيد غير مكتملة');
+    return false;
+  }
+
+  const cleanLines = lines.map(line => ({
+    accountCode: String(line.accountCode),
+    debit: Number(line.debit) || 0,
+    credit: Number(line.credit) || 0
+  }));
+
+  const valid = cleanLines.every(line =>
+    accounts.some(a => a.code === line.accountCode) &&
+    line.debit >= 0 &&
+    line.credit >= 0 &&
+    !(line.debit > 0 && line.credit > 0) &&
+    (line.debit > 0 || line.credit > 0)
+  );
+
+  if (!valid) {
+    alert('راجع الحسابات والمبالغ في القيد');
+    return false;
+  }
+
+  const debit = cleanLines.reduce((s, x) => s + x.debit, 0);
+  const credit = cleanLines.reduce((s, x) => s + x.credit, 0);
+
+  if (Math.abs(debit - credit) > 0.001) {
+    alert('القيد غير متوازن: مجموع المدين لا يساوي الدائن');
+    return false;
+  }
+
+  const entries = odayGetJournalEntries();
+
+  entries.unshift({
+    id: 'JE-' + Date.now(),
+    date,
+    description,
+    lines: cleanLines,
+    totalDebit: debit,
+    totalCredit: credit,
+    status: 'مرحّل'
+  });
+
+  odaySaveJournalEntries(entries);
+  alert('تم حفظ القيد بنجاح');
+  return true;
+}
+
+function odayAccountBalance(code) {
+  let debit = 0;
+  let credit = 0;
+
+  odayGetJournalEntries().forEach(entry => {
+    entry.lines.forEach(line => {
+      if (line.accountCode === code) {
+        debit += line.debit;
+        credit += line.credit;
+      }
+    });
+  });
+
+  return { debit, credit, balance: debit - credit };
+}
+
+function odayTrialBalance() {
+  const accounts = odayGetAccounts();
+
+  return accounts.map(account => {
+    const balance = odayAccountBalance(account.code);
+
+    return {
+      code: account.code,
+      name: account.name,
+      debit: balance.debit,
+      credit: balance.credit,
+      balance: balance.balance
+    };
+  });
+}
+
+function odayRenderJournal() {
+  const entries = odayGetJournalEntries();
+
+  return entries.map(entry => `
+    <div class="card" style="margin-bottom:12px">
+      <h3>${esc(entry.description)}</h3>
+      <p>رقم القيد: ${esc(entry.id)}</p>
+      <p>التاريخ: ${esc(entry.date)}</p>
+      <p>المدين: ${entry.totalDebit.toFixed(2)}</p>
+      <p>الدائن: ${entry.totalCredit.toFixed(2)}</p>
+      <p>${esc(entry.status)}</p>
+      <table>
+        <thead>
+          <tr><th>الحساب</th><th>مدين</th><th>دائن</th></tr>
+        </thead>
+        <tbody>
+          ${entry.lines.map(line => {
+            const account = odayGetAccounts().find(a => a.code === line.accountCode);
+            return `<tr>
+              <td>${esc(account ? account.name : line.accountCode)}</td>
+              <td>${line.debit.toFixed(2)}</td>
+              <td>${line.credit.toFixed(2)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('') || '<div class="card">لا توجد قيود محاسبية بعد</div>';
+}
+
+function odayRenderChartOfAccounts() {
+  return `
+    <div class="card">
+      <h3>دليل الحسابات</h3>
+      <table>
+        <thead><tr><th>الرمز</th><th>اسم الحساب</th><th>التصنيف</th></tr></thead>
+        <tbody>
+          ${odayGetAccounts().map(a => `
+            <tr>
+              <td>${esc(a.code)}</td>
+              <td>${esc(a.name)}</td>
+              <td>${esc(a.type)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function odayRenderTrialBalance() {
+  const rows = odayTrialBalance();
+
+  const totalDebit = rows.reduce((s, x) => s + x.debit, 0);
+  const totalCredit = rows.reduce((s, x) => s + x.credit, 0);
+
+  return `
+    <div class="card">
+      <h3>ميزان المراجعة</h3>
+      <table>
+        <thead>
+          <tr><th>الرمز</th><th>الحساب</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>
+        </thead>
+        <tbody>
+          ${rows.map(x => `
+            <tr>
+              <td>${esc(x.code)}</td>
+              <td>${esc(x.name)}</td>
+              <td>${x.debit.toFixed(2)}</td>
+              <td>${x.credit.toFixed(2)}</td>
+              <td>${x.balance.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+          <tr>
+            <th colspan="2">الإجمالي</th>
+            <th>${totalDebit.toFixed(2)}</th>
+            <th>${totalCredit.toFixed(2)}</th>
+            <th>${(totalDebit - totalCredit).toFixed(2)}</th>
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+window.odayGetAccounts = odayGetAccounts;
+window.odayAddAccount = odayAddAccount;
+window.odayPostJournalEntry = odayPostJournalEntry;
+window.odayGetJournalEntries = odayGetJournalEntries;
+window.odayTrialBalance = odayTrialBalance;
+window.odayRenderJournal = odayRenderJournal;
+window.odayRenderChartOfAccounts = odayRenderChartOfAccounts;
+window.odayRenderTrialBalance = odayRenderTrialBalance;
+/* =====================================
+   ODAY ACCOUNTING - PART 5
+   RECEIPTS & PAYMENTS
+===================================== */
+
+function odayGetVouchers() {
+  return JSON.parse(localStorage.getItem('oday_vouchers') || '[]');
+}
+
+function odaySaveVouchers(data) {
+  localStorage.setItem('oday_vouchers', JSON.stringify(data));
+}
+
+function odayGetCashMovements() {
+  return JSON.parse(localStorage.getItem('oday_cash_movements') || '[]');
+}
+
+function odaySaveCashMovements(data) {
+  localStorage.setItem('oday_cash_movements', JSON.stringify(data));
+}
+
+function odayCreateVoucher(data) {
+  const amount = Number(data.amount);
+
+  if (!data.type || !data.party || !data.method ||
+      !Number.isFinite(amount) || amount <= 0) {
+    alert('يرجى إدخال بيانات السند بشكل صحيح');
+    return false;
+  }
+
+  const methodAccounts = {
+    cash: '1110',
+    bank: '1120',
+    visa: '1130'
+  };
+
+  const accountCode = methodAccounts[data.method];
+
+  if (!accountCode) {
+    alert('طريقة الدفع غير صحيحة');
+    return false;
+  }
+
+  const accounts = odayGetAccounts();
+
+  if (!accounts.some(a => a.code === accountCode)) {
+    alert('حساب وسيلة الدفع غير موجود');
+    return false;
+  }
+
+  const voucher = {
+    id: 'V-' + Date.now(),
+    number: 'V-' + Date.now(),
+    type: data.type,
+    date: data.date || new Date().toISOString().slice(0, 10),
+    party: data.party,
+    amount,
+    method: data.method,
+    note: data.note || '',
+    status: 'مرحّل'
+  };
+
+  const debitCode = data.type === 'قبض' ? accountCode : '5200';
+  const creditCode = data.type === 'قبض' ? '1200' : accountCode;
+
+  const saved = odayPostJournalEntry(
+    data.type + ' - ' + data.party,
+    [
+      {
+        accountCode: debitCode,
+        debit: amount,
+        credit: 0
+      },
+      {
+        accountCode: creditCode,
+        debit: 0,
+        credit: amount
+      }
+    ],
+    voucher.date
+  );
+
+  if (!saved) return false;
+
+  const vouchers = odayGetVouchers();
+  vouchers.unshift(voucher);
+  odaySaveVouchers(vouchers);
+
+  const movements = odayGetCashMovements();
+  movements.unshift({
+    id: voucher.id,
+    date: voucher.date,
+    type: data.type,
+    method: data.method,
+    amount,
+    party: data.party,
+    note: data.note || ''
+  });
+
+  odaySaveCashMovements(movements);
+
+  alert('تم حفظ السند وترحيل القيد');
+  return voucher;
+}
+
+function odayCashBalance(method) {
+  const movements = odayGetCashMovements();
+
+  return movements.reduce((balance, movement) => {
+    if (method && movement.method !== method) return balance;
+
+    return balance + (
+      movement.type === 'قبض'
+        ? movement.amount
+        : -movement.amount
+    );
+  }, 0);
+}
+
+function odayRenderVouchers() {
+  const vouchers = odayGetVouchers();
+
+  return `
+    <div class="card">
+      <h3>سجل السندات</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>رقم السند</th>
+            <th>التاريخ</th>
+            <th>النوع</th>
+            <th>الطرف</th>
+            <th>الطريقة</th>
+            <th>المبلغ</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${vouchers.map(v => `
+            <tr>
+              <td>${esc(v.number)}</td>
+              <td>${esc(v.date)}</td>
+              <td>${esc(v.type)}</td>
+              <td>${esc(v.party)}</td>
+              <td>${esc(v.method)}</td>
+              <td>${v.amount.toFixed(2)}</td>
+              <td>${esc(v.status)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="7">لا توجد سندات</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function odayRenderCashOverview() {
+  return `
+    <div class="grid">
+      <div class="card">
+        <h3>الصندوق</h3>
+        <h2>${odayCashBalance('cash').toFixed(2)}</h2>
+      </div>
+      <div class="card">
+        <h3>البنك</h3>
+        <h2>${odayCashBalance('bank').toFixed(2)}</h2>
+      </div>
+      <div class="card">
+        <h3>الفيزا</h3>
+        <h2>${odayCashBalance('visa').toFixed(2)}</h2>
+      </div>
+    </div>`;
+}
+
+window.odayGetVouchers = odayGetVouchers;
+window.odayCreateVoucher = odayCreateVoucher;
+window.odayCashBalance = odayCashBalance;
+window.odayRenderVouchers = odayRenderVouchers;
+window.odayRenderCashOverview = odayRenderCashOverview;
+/* =====================================
+   ODAY ACCOUNTING - PART 6
+   CUSTOMERS & SUPPLIERS
+===================================== */
+
+function odayGetParties(type) {
+  const key = type === 'customer'
+    ? 'oday_customers'
+    : 'oday_suppliers';
+
+  return JSON.parse(localStorage.getItem(key) || '[]');
+}
+
+function odaySaveParties(type, data) {
+  const key = type === 'customer'
+    ? 'oday_customers'
+    : 'oday_suppliers';
+
+  localStorage.setItem(key, JSON.stringify(data));
+}
+
+function odayAddParty(type, data) {
+  if (!data.name || !data.name.trim()) {
+    alert('أدخل اسم العميل أو المورد');
+    return false;
+  }
+
+  const parties = odayGetParties(type);
+
+  const party = {
+    id: 'PTY-' + Date.now(),
+    name: data.name.trim(),
+    phone: data.phone || '',
+    address: data.address || '',
+    taxNumber: data.taxNumber || '',
+    openingBalance: Number(data.openingBalance) || 0,
+    notes: data.notes || '',
+    createdAt: new Date().toISOString()
+  };
+
+  parties.unshift(party);
+  odaySaveParties(type, parties);
+
+  return party;
+}
+
+function odayUpdateParty(type, id, data) {
+  const parties = odayGetParties(type);
+  const index = parties.findIndex(p => p.id === id);
+
+  if (index < 0) return false;
+
+  parties[index] = {
+    ...parties[index],
+    ...data,
+    openingBalance: Number(
+      data.openingBalance ?? parties[index].openingBalance
+    ) || 0
+  };
+
+  odaySaveParties(type, parties);
+  return true;
+}
+
+function odayDeleteParty(type, id) {
+  const parties = odayGetParties(type);
+  const party = parties.find(p => p.id === id);
+
+  if (!party) return false;
+
+  if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return false;
+
+  odaySaveParties(
+    type,
+    parties.filter(p => p.id !== id)
+  );
+
+  return true;
+}
+
+function odayGetPartyStatement(type, id) {
+  const party = odayGetParties(type).find(p => p.id === id);
+
+  if (!party) return [];
+
+  const movements = [];
+
+  movements.push({
+    date: '',
+    description: 'رصيد افتتاحي',
+    debit: type === 'customer' ? party.openingBalance : 0,
+    credit: type === 'supplier' ? party.openingBalance : 0
+  });
+
+  const invoicesKey = type === 'customer'
+    ? 'oday_sales'
+    : 'oday_purchases';
+
+  const invoices = JSON.parse(
+    localStorage.getItem(invoicesKey) || '[]'
+  );
+
+  invoices.forEach(invoice => {
+    const partyId = type === 'customer'
+      ? invoice.customerId
+      : invoice.supplierId;
+
+    if (String(partyId) !== String(id)) return;
+
+    movements.push({
+      date: invoice.date || invoice.invoiceDate || '',
+      description: 'فاتورة رقم ' + (invoice.number || invoice.invoiceNumber || ''),
+      debit: type === 'customer'
+        ? Number(invoice.total || 0)
+        : 0,
+      credit: type === 'supplier'
+        ? Number(invoice.total || 0)
+        : 0
+    });
+  });
+
+  return movements;
+}
+
+function odayPartyBalance(type, id) {
+  const movements = odayGetPartyStatement(type, id);
+
+  return movements.reduce(
+    (balance, movement) =>
+      balance + movement.debit - movement.credit,
+    0
+  );
+}
+
+function odayRenderParties(type) {
+  const parties = odayGetParties(type);
+  const title = type === 'customer' ? 'العملاء' : 'الموردون';
+
+  return `
+    <div class="card">
+      <h3>${title}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th>
+            <th>الهاتف</th>
+            <th>الرصيد الافتتاحي</th>
+            <th>الرصيد الحالي</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${parties.map(p => `
+            <tr>
+              <td>${esc(p.name)}</td>
+              <td>${esc(p.phone)}</td>
+              <td>${Number(p.openingBalance).toFixed(2)}</td>
+              <td>${odayPartyBalance(type, p.id).toFixed(2)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="4">لا توجد سجلات</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function odayRenderPartyStatement(type, id) {
+  const party = odayGetParties(type).find(p => p.id === id);
+
+  if (!party) return '<div class="card">السجل غير موجود</div>';
+
+  const movements = odayGetPartyStatement(type, id);
+
+  return `
+    <div class="card">
+      <h3>كشف حساب: ${esc(party.name)}</h3>
+      <h2>الرصيد: ${odayPartyBalance(type, id).toFixed(2)}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>البيان</th>
+            <th>عليه</th>
+            <th>له</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${movements.map(m => `
+            <tr>
+              <td>${esc(m.date)}</td>
+              <td>${esc(m.description)}</td>
+              <td>${m.debit.toFixed(2)}</td>
+              <td>${m.credit.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+window.odayGetParties = odayGetParties;
+window.odayAddParty = odayAddParty;
+window.odayUpdateParty = odayUpdateParty;
+window.odayDeleteParty = odayDeleteParty;
+window.odayGetPartyStatement = odayGetPartyStatement;
+window.odayPartyBalance = odayPartyBalance;
+window.odayRenderParties = odayRenderParties;
+window.odayRenderPartyStatement = odayRenderPartyStatement;
+/* =====================================
+   ODAY ACCOUNTING - PART 7
+   EXPENSES, PAYROLL & DEPRECIATION
+===================================== */
+
+/* ---------- EXPENSES ---------- */
+
+function odayGetExpenses() {
+  return JSON.parse(localStorage.getItem('oday_expenses') || '[]');
+}
+
+function odaySaveExpenses(data) {
+  localStorage.setItem('oday_expenses', JSON.stringify(data));
+}
+
+function odayAddExpense(data) {
+  const amount = Number(data.amount);
+
+  if (!data.name || !Number.isFinite(amount) || amount <= 0) {
+    alert('أدخل اسم المصروف والمبلغ بشكل صحيح');
+    return false;
+  }
+
+  const expense = {
+    id: 'EXP-' + Date.now(),
+    name: data.name,
+    category: data.category || 'عام',
+    amount,
+    date: data.date || new Date().toISOString().slice(0, 10),
+    method: data.method || 'cash',
+    notes: data.notes || ''
+  };
+
+  const account = {
+    cash: '1110',
+    bank: '1120',
+    visa: '1130'
+  }[expense.method];
+
+  if (!account || !odayGetAccounts().some(a => a.code === account)) {
+    alert('طريقة الدفع أو الحساب غير صحيح');
+    return false;
+  }
+
+  const posted = odayPostJournalEntry(
+    'مصروف: ' + expense.name,
+    [
+      { accountCode: '5200', debit: amount, credit: 0 },
+      { accountCode: account, debit: 0, credit: amount }
+    ],
+    expense.date
+  );
+
+  if (!posted) return false;
+
+  const expenses = odayGetExpenses();
+  expenses.unshift(expense);
+  odaySaveExpenses(expenses);
+
+  return expense;
+}
+
+function odayRenderExpenses() {
+  const expenses = odayGetExpenses();
+
+  const total = expenses.reduce((s, x) => s + x.amount, 0);
+
+  return `
+    <div class="card">
+      <h3>إجمالي المصروفات</h3>
+      <h2>${total.toFixed(2)}</h2>
+    </div>
+    <div class="card">
+      <h3>سجل المصروفات</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th><th>المصروف</th>
+            <th>التصنيف</th><th>طريقة الدفع</th><th>المبلغ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${expenses.map(x => `
+            <tr>
+              <td>${esc(x.date)}</td>
+              <td>${esc(x.name)}</td>
+              <td>${esc(x.category)}</td>
+              <td>${esc(x.method)}</td>
+              <td>${x.amount.toFixed(2)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="5">لا توجد مصروفات</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- EMPLOYEES & PAYROLL ---------- */
+
+function odayGetEmployees() {
+  return JSON.parse(localStorage.getItem('oday_employees') || '[]');
+}
+
+function odaySaveEmployees(data) {
+  localStorage.setItem('oday_employees', JSON.stringify(data));
+}
+
+function odayAddEmployee(data) {
+  if (!data.name || !Number(data.salary) || Number(data.salary) <= 0) {
+    alert('أدخل اسم الموظف والراتب بشكل صحيح');
+    return false;
+  }
+
+  const employees = odayGetEmployees();
+
+  const employee = {
+    id: 'EMP-' + Date.now(),
+    name: data.name,
+    phone: data.phone || '',
+    salary: Number(data.salary),
+    job: data.job || '',
+    startDate: data.startDate || ''
+  };
+
+  employees.unshift(employee);
+  odaySaveEmployees(employees);
+
+  return employee;
+}
+
+function odayGetPayroll() {
+  return JSON.parse(localStorage.getItem('oday_payroll') || '[]');
+}
+
+function odaySavePayroll(data) {
+  localStorage.setItem('oday_payroll', JSON.stringify(data));
+}
+
+function odayPaySalary(employeeId, data) {
+  const employee = odayGetEmployees().find(x => x.id === employeeId);
+
+  if (!employee) {
+    alert('الموظف غير موجود');
+    return false;
+  }
+
+  const amount = Number(data.amount);
+  const method = data.method || 'cash';
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('أدخل مبلغاً صحيحاً');
+    return false;
+  }
+
+  const account = {
+    cash: '1110',
+    bank: '1120',
+    visa: '1130'
+  }[method];
+
+  if (!account) {
+    alert('طريقة الدفع غير صحيحة');
+    return false;
+  }
+
+  const date = data.date || new Date().toISOString().slice(0, 10);
+
+  const posted = odayPostJournalEntry(
+    'راتب الموظف: ' + employee.name,
+    [
+      { accountCode: '5200', debit: amount, credit: 0 },
+      { accountCode: account, debit: 0, credit: amount }
+    ],
+    date
+  );
+
+  if (!posted) return false;
+
+  const payroll = odayGetPayroll();
+
+  payroll.unshift({
+    id: 'PAY-' + Date.now(),
+    employeeId,
+    employeeName: employee.name,
+    amount,
+    method,
+    date,
+    notes: data.notes || ''
+  });
+
+  odaySavePayroll(payroll);
+
+  return true;
+}
+
+function odayRenderPayroll() {
+  const employees = odayGetEmployees();
+  const payroll = odayGetPayroll();
+
+  return `
+    <div class="card">
+      <h3>الموظفون</h3>
+      <table>
+        <thead>
+          <tr><th>الموظف</th><th>الوظيفة</th><th>الهاتف</th><th>الراتب</th></tr>
+        </thead>
+        <tbody>
+          ${employees.map(x => `
+            <tr>
+              <td>${esc(x.name)}</td>
+              <td>${esc(x.job)}</td>
+              <td>${esc(x.phone)}</td>
+              <td>${x.salary.toFixed(2)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="4">لا يوجد موظفون</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>سجل الرواتب المدفوعة</h3>
+      <table>
+        <thead>
+          <tr><th>الموظف</th><th>التاريخ</th><th>طريقة الدفع</th><th>المبلغ</th></tr>
+        </thead>
+        <tbody>
+          ${payroll.map(x => `
+            <tr>
+              <td>${esc(x.employeeName)}</td>
+              <td>${esc(x.date)}</td>
+              <td>${esc(x.method)}</td>
+              <td>${x.amount.toFixed(2)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="4">لا توجد رواتب مدفوعة</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- FIXED ASSETS & DEPRECIATION ---------- */
+
+function odayGetAssets() {
+  return JSON.parse(localStorage.getItem('oday_assets') || '[]');
+}
+
+function odaySaveAssets(data) {
+  localStorage.setItem('oday_assets', JSON.stringify(data));
+}
+
+function odayAddAsset(data) {
+  const cost = Number(data.cost);
+  const usefulLife = Number(data.usefulLife);
+
+  if (!data.name || !Number.isFinite(cost) || cost <= 0 ||
+      !Number.isFinite(usefulLife) || usefulLife <= 0) {
+    alert('أدخل اسم الأصل وتكلفته وعمره الإنتاجي بشكل صحيح');
+    return false;
+  }
+
+  const asset = {
+    id: 'AST-' + Date.now(),
+    name: data.name,
+    cost,
+    usefulLife,
+    salvageValue: Number(data.salvageValue) || 0,
+    purchaseDate: data.purchaseDate || new Date().toISOString().slice(0, 10),
+    accumulatedDepreciation: 0
+  };
+
+  if (asset.salvageValue < 0 || asset.salvageValue >= cost) {
+    alert('القيمة المتبقية يجب أن تكون أقل من تكلفة الأصل');
+    return false;
+  }
+
+  const assets = odayGetAssets();
+  assets.unshift(asset);
+  odaySaveAssets(assets);
+
+  return asset;
+}
+
+function odayCalculateDepreciation(assetId) {
+  const assets = odayGetAssets();
+  const asset = assets.find(x => x.id === assetId);
+
+  if (!asset) return false;
+
+  const annual = (asset.cost - asset.salvageValue) / asset.usefulLife;
+  const monthly = annual / 12;
+
+  return {
+    annual,
+    monthly,
+    accumulated: asset.accumulatedDepreciation,
+    bookValue: asset.cost - asset.accumulatedDepreciation
+  };
+}
+
+function odayPostMonthlyDepreciation(assetId, date) {
+  const assets = odayGetAssets();
+  const asset = assets.find(x => x.id === assetId);
+
+  if (!asset) return false;
+
+  const calculation = odayCalculateDepreciation(assetId);
+
+  const remaining =
+    asset.cost - asset.salvageValue - asset.accumulatedDepreciation;
+
+  const amount = Math.min(calculation.monthly, remaining);
+
+  if (amount <= 0) {
+    alert('تم استهلاك الأصل بالكامل');
+    return false;
+  }
+
+  const posted = odayPostJournalEntry(
+    'إهلاك الأصل: ' + asset.name,
+    [
+      { accountCode: '5200', debit: amount, credit: 0 },
+      { accountCode: '2100', debit: 0, credit: amount }
+    ],
+    date || new Date().toISOString().slice(0, 10)
+  );
+
+  if (!posted) return false;
+
+  asset.accumulatedDepreciation += amount;
+  odaySaveAssets(assets);
+
+  return amount;
+}
+
+function odayRenderAssets() {
+  const assets = odayGetAssets();
+
+  return `
+    <div class="card">
+      <h3>الأصول الثابتة والإهلاك</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>الأصل</th><th>التكلفة</th>
+            <th>العمر الإنتاجي</th><th>الإهلاك المتراكم</th>
+            <th>القيمة الدفترية</th><th>الإهلاك الشهري</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${assets.map(x => {
+            const d = odayCalculateDepreciation(x.id);
+            return `
+              <tr>
+                <td>${esc(x.name)}</td>
+                <td>${x.cost.toFixed(2)}</td>
+                <td>${x.usefulLife} سنة</td>
+                <td>${x.accumulatedDepreciation.toFixed(2)}</td>
+                <td>${d.bookValue.toFixed(2)}</td>
+                <td>${d.monthly.toFixed(2)}</td>
+              </tr>`;
+          }).join('') || '<tr><td colspan="6">لا توجد أصول</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ---------- EXPORTS ---------- */
+
+window.odayGetExpenses = odayGetExpenses;
+window.odayAddExpense = odayAddExpense;
+window.odayRenderExpenses = odayRenderExpenses;
+window.odayGetEmployees = odayGetEmployees;
+window.odayAddEmployee = odayAddEmployee;
+window.odayPaySalary = odayPaySalary;
+window.odayRenderPayroll = odayRenderPayroll;
+window.odayGetAssets = odayGetAssets;
+window.odayAddAsset = odayAddAsset;
+window.odayCalculateDepreciation = odayCalculateDepreciation;
+window.odayPostMonthlyDepreciation = odayPostMonthlyDepreciation;
+window.odayRenderAssets = odayRenderAssets;
+/* =====================================
+   ODAY ACCOUNTING - PART 8
+   SALES & PURCHASE RETURNS
+===================================== */
+
+function odayGetReturns() {
+  return JSON.parse(localStorage.getItem('oday_returns') || '[]');
+}
+
+function odaySaveReturns(data) {
+  localStorage.setItem('oday_returns', JSON.stringify(data));
+}
+
+function odayProcessReturn(data) {
+  const type = data.type;
+  const quantity = Number(data.quantity);
+  const amount = Number(data.amount);
+
+  if (!['sales', 'purchases'].includes(type) ||
+      !data.itemId || !Number.isFinite(quantity) || quantity <= 0 ||
+      !Number.isFinite(amount) || amount <= 0) {
+    alert('بيانات المرتجع غير صحيحة');
+    return false;
+  }
+
+  const items = odayGetInventory();
+  const item = items.find(x => String(x.id) === String(data.itemId));
+
+  if (!item) {
+    alert('الصنف غير موجود في المخزون');
+    return false;
+  }
+
+  if (type === 'sales' && Number(item.quantity) < quantity) {
+    alert('الكمية المتوفرة لا تكفي لإرجاع هذه الكمية');
+    return false;
+  }
+
+  const cashAccount = {
+    cash: '1110',
+    bank: '1120',
+    visa: '1130'
+  }[data.method || 'cash'];
+
+  if (!cashAccount) {
+    alert('طريقة الدفع غير صحيحة');
+    return false;
+  }
+
+  const returnRecord = {
+    id: 'RET-' + Date.now(),
+    type,
+    itemId: item.id,
+    itemName: item.name,
+    quantity,
+    amount,
+    method: data.method || 'cash',
+    date: data.date || new Date().toISOString().slice(0, 10),
+    note: data.note || ''
+  };
+
+  let journalLines;
+
+  if (type === 'sales') {
+    journalLines = [
+      { accountCode: '4100', debit: amount, credit: 0 },
+      { accountCode: '1200', debit: 0, credit: amount }
+    ];
+  } else {
+    journalLines = [
+      { accountCode: '2100', debit: amount, credit: 0 },
+      { accountCode: cashAccount, debit: 0, credit: amount }
+    ];
+  }
+
+  const posted = odayPostJournalEntry(
+    type === 'sales' ? 'مرتجع مبيعات' : 'مرتجع مشتريات',
+    journalLines,
+    returnRecord.date
+  );
+
+  if (!posted) return false;
+
+  const stockResult = odayChangeStock(
+    item.id,
+    quantity,
+    type === 'sales' ? 'إضافة' : 'صرف',
+    'مرتجع ' + (type === 'sales' ? 'مبيعات' : 'مشتريات')
+  );
+
+  if (!stockResult) {
+    alert('تعذر تحديث المخزون. راجع الحركة قبل إعادة المحاولة.');
+    return false;
+  }
+
+  const returns = odayGetReturns();
+  returns.unshift(returnRecord);
+  odaySaveReturns(returns);
+
+  alert('تم تسجيل المرتجع');
+  return returnRecord;
+}
+
+function odayRenderReturns() {
+  const returns = odayGetReturns();
+
+  return `
+    <div class="card">
+      <h3>سجل المرتجعات</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>رقم المرتجع</th>
+            <th>التاريخ</th>
+            <th>النوع</th>
+            <th>الصنف</th>
+            <th>الكمية</th>
+            <th>القيمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${returns.map(r => `
+            <tr>
+              <td>${esc(r.id)}</td>
+              <td>${esc(r.date)}</td>
+              <td>${r.type === 'sales' ? 'مرتجع مبيعات' : 'مرتجع مشتريات'}</td>
+              <td>${esc(r.itemName)}</td>
+              <td>${r.quantity}</td>
+              <td>${r.amount.toFixed(2)}</td>
+            </tr>
+          `).join('') || '<tr><td colspan="6">لا توجد مرتجعات</td></tr>'}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+window.odayGetReturns = odayGetReturns;
+window.odayProcessReturn = odayProcessReturn;
+window.odayRenderReturns = odayRenderReturns;
+/* =====================================
+   ODAY ACCOUNTING - PART 9
+   FINANCIAL REPORTS
+===================================== */
+
+function odayReportDateRange(dateFrom, dateTo) {
+  return odayGetJournalEntries().filter(entry =>
+    (!dateFrom || entry.date >= dateFrom) &&
+    (!dateTo || entry.date <= dateTo)
+  );
+}
+
+function odayProfitLoss(dateFrom, dateTo) {
+  const entries = odayReportDateRange(dateFrom, dateTo);
+
+  let revenue = 0;
+  let expenses = 0;
+  let cogs = 0;
+
+  entries.forEach(entry => {
+    entry.lines.forEach(line => {
+      if (line.accountCode === '4100') {
+        revenue += line.credit - line.debit;
+      }
+
+      if (line.accountCode === '5100') {
+        cogs += line.debit - line.credit;
+      }
+
+      if (line.accountCode === '5200') {
+        expenses += line.debit - line.credit;
+      }
+    });
+  });
+
+  const grossProfit = revenue - cogs;
+
+  return {
+    revenue,
+    cogs,
+    grossProfit,
+    expenses,
+    netProfit: grossProfit - expenses
+  };
+}
+
+function odayFinancialPosition() {
+  const accounts = odayGetAccounts();
+
+  const totals = {
+    assets: 0,
+    liabilities: 0,
+    equity: 0
+  };
+
+  accounts.forEach(account => {
+    const balance = odayAccountBalance(account.code);
+    const normalBalance = ['asset', 'expense'].includes(account.type)
+      ? balance.balance
+      : -balance.balance;
+
+    if (account.type === 'asset') totals.assets += normalBalance;
+    if (account.type === 'liability') totals.liabilities += normalBalance;
+    if (account.type === 'equity') totals.equity += normalBalance;
+  });
+
+  return {
+    ...totals,
+    liabilitiesAndEquity: totals.liabilities + totals.equity,
+    difference: totals.assets - totals.liabilities - totals.equity
+  };
+}
+
+function odayCashFlowSummary(dateFrom, dateTo) {
+  const entries = odayReportDateRange(dateFrom, dateTo);
+
+  const cashAccounts = ['1110', '1120', '1130'];
+  let inflow = 0;
+  let outflow = 0;
+
+  entries.forEach(entry => {
+    entry.lines.forEach(line => {
+      if (!cashAccounts.includes(line.accountCode)) return;
+
+      inflow += line.debit;
+      outflow += line.credit;
+    });
+  });
+
+  return {
+    inflow,
+    outflow,
+    netCashFlow: inflow - outflow
+  };
+}
+
+function odaySalesPurchaseSummary(dateFrom, dateTo) {
+  const sales = JSON.parse(localStorage.getItem('oday_sales') || '[]');
+  const purchases = JSON.parse(localStorage.getItem('oday_purchases') || '[]');
+
+  const filter = list => list.filter(x => {
+    const date = x.date || x.invoiceDate || '';
+    return (!dateFrom || date >= dateFrom) &&
+           (!dateTo || date <= dateTo);
+  });
+
+  const selectedSales = filter(sales);
+  const selectedPurchases = filter(purchases);
+
+  return {
+    salesCount: selectedSales.length,
+    salesTotal: selectedSales.reduce((s, x) => s + Number(x.total || 0), 0),
+    purchasesCount: selectedPurchases.length,
+    purchasesTotal: selectedPurchases.reduce((s, x) => s + Number(x.total || 0), 0)
+  };
+}
+
+function odayRenderReports() {
+  const profit = odayProfitLoss();
+  const position = odayFinancialPosition();
+  const cash = odayCashFlowSummary();
+  const activity = odaySalesPurchaseSummary();
+
+  const money = value => Number(value || 0).toFixed(2);
+
+  return `
+    <div class="grid">
+      <div class="card">
+        <h3>إجمالي الإيرادات</h3>
+        <h2>${money(profit.revenue)}</h2>
+      </div>
+      <div class="card">
+        <h3>مجمل الربح</h3>
+        <h2>${money(profit.grossProfit)}</h2>
+      </div>
+      <div class="card">
+        <h3>صافي الربح</h3>
+        <h2>${money(profit.netProfit)}</h2>
+      </div>
+      <div class="card">
+        <h3>قيمة الأصول</h3>
+        <h2>${money(position.assets)}</h2>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>قائمة الأرباح والخسائر</h3>
+      <table>
+        <tbody>
+          <tr><td>المبيعات والإيرادات</td><td>${money(profit.revenue)}</td></tr>
+          <tr><td>تكلفة البضاعة المباعة</td><td>${money(profit.cogs)}</td></tr>
+          <tr><td>مجمل الربح</td><td>${money(profit.grossProfit)}</td></tr>
+          <tr><td>المصروفات</td><td>${money(profit.expenses)}</td></tr>
+          <tr><th>صافي الربح</th><th>${money(profit.netProfit)}</th></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>قائمة المركز المالي</h3>
+      <table>
+        <tbody>
+          <tr><td>الأصول</td><td>${money(position.assets)}</td></tr>
+          <tr><td>الالتزامات</td><td>${money(position.liabilities)}</td></tr>
+          <tr><td>حقوق الملكية</td><td>${money(position.equity)}</td></tr>
+          <tr><td>الالتزامات وحقوق الملكية</td><td>${money(position.liabilitiesAndEquity)}</td></tr>
+          <tr><th>فرق التوازن</th><th>${money(position.difference)}</th></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>التدفقات النقدية</h3>
+      <table>
+        <tbody>
+          <tr><td>المقبوضات</td><td>${money(cash.inflow)}</td></tr>
+          <tr><td>المدفوعات</td><td>${money(cash.outflow)}</td></tr>
+          <tr><th>صافي الحركة</th><th>${money(cash.netCashFlow)}</th></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>ملخص النشاط</h3>
+      <p>عدد فواتير المبيعات: ${activity.salesCount}</p>
+      <p>إجمالي المبيعات: ${money(activity.salesTotal)}</p>
+      <p>عدد فواتير المشتريات: ${activity.purchasesCount}</p>
+      <p>إجمالي المشتريات: ${money(activity.purchasesTotal)}</p>
+    </div>`;
+}
+
+window.odayProfitLoss = odayProfitLoss;
+window.odayFinancialPosition = odayFinancialPosition;
+window.odayCashFlowSummary = odayCashFlowSummary;
+window.odaySalesPurchaseSummary = odaySalesPurchaseSummary;
+window.odayRenderReports = odayRenderReports;
+/* =====================================
+   ODAY ACCOUNTING - PART 10
+   BACKUP & RESTORE
+===================================== */
+
+const ODAY_BACKUP_KEYS = [
+  'oday_inventory',
+  'oday_stock_movements',
+  'oday_accounts',
+  'oday_journal_entries',
+  'oday_vouchers',
+  'oday_cash_movements',
+  'oday_customers',
+  'oday_suppliers',
+  'oday_sales',
+  'oday_purchases',
+  'oday_returns',
+  'oday_expenses',
+  'oday_employees',
+  'oday_payroll',
+  'oday_assets'
+];
+
+function odayCreateBackup() {
+  const backup = {
+    app: 'ODAY ACCOUNTING',
+    version: 1,
+    createdAt: new Date().toISOString(),
+    data: {}
+  };
+
+  ODAY_BACKUP_KEYS.forEach(key => {
+    const raw = localStorage.getItem(key);
+    backup.data[key] = raw === null ? null : JSON.parse(raw);
+  });
+
+  const blob = new Blob(
+    [JSON.stringify(backup, null, 2)],
+    { type: 'application/json;charset=utf-8' }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'ODAY-ACCOUNTING-BACKUP-' +
+    new Date().toISOString().slice(0, 10) + '.json';
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+
+  return true;
+}
+
+function odayRestoreBackupFile(file) {
+  if (!file || !file.name.toLowerCase().endsWith('.json')) {
+    alert('اختر ملف النسخة الاحتياطية بصيغة JSON');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    try {
+      const backup = JSON.parse(reader.result);
+
+      if (
+        backup.app !== 'ODAY ACCOUNTING' ||
+        backup.version !== 1 ||
+        !backup.data ||
+        typeof backup.data !== 'object'
+      ) {
+        throw new Error('نسخة احتياطية غير صالحة');
+      }
+
+      for (const key of ODAY_BACKUP_KEYS) {
+        if (
+          backup.data[key] !== null &&
+          backup.data[key] !== undefined &&
+          !Array.isArray(backup.data[key])
+        ) {
+          throw new Error('بيانات غير صحيحة داخل النسخة');
+        }
+      }
+
+      if (!confirm(
+        'تحذير: الاستعادة ستستبدل بيانات النظام المحلية الحالية. هل تريد المتابعة؟'
+      )) return;
+
+      ODAY_BACKUP_KEYS.forEach(key => {
+        const value = backup.data[key];
+
+        if (value === null || value === undefined) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, JSON.stringify(value));
+        }
+      });
+
+      alert('تمت استعادة النسخة الاحتياطية بنجاح');
+      location.reload();
+
+    } catch (error) {
+      alert('تعذر استعادة النسخة: ' + error.message);
+    }
+  };
+
+  reader.onerror = function() {
+    alert('تعذر قراءة الملف');
+  };
+
+  reader.readAsText(file);
+}
+
+function odayRenderBackup() {
+  return `
+    <div class="card">
+      <h3>النسخ الاحتياطي</h3>
+      <p>إنشاء نسخة احتياطية من بيانات النظام المحلية.</p>
+      <button class="btn" onclick="odayCreateBackup()">
+        تنزيل نسخة احتياطية
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>استعادة البيانات</h3>
+      <p>اختر ملف نسخة احتياطية سابقاً.</p>
+      <input
+        type="file"
+        accept=".json,application/json"
+        onchange="odayRestoreBackupFile(this.files[0])"
+      >
+    </div>
+  `;
+}
+
+window.odayCreateBackup = odayCreateBackup;
+window.odayRestoreBackupFile = odayRestoreBackupFile;
+window.odayRenderBackup = odayRenderBackup;
+/* =====================================
+   ODAY ACCOUNTING - PART 11
+   MODULE NAVIGATION & INTEGRATION
+===================================== */
+
+const ODAY_MODULES = {
+  dashboard: {
+    title: 'لوحة التحكم',
+    render: () => odayRenderDashboard()
+  },
+  inventory: {
+    title: 'المخزون',
+    render: () => odayRenderInventory()
+  },
+  journal: {
+    title: 'القيود اليومية',
+    render: () => odayRenderJournal()
+  },
+  accounts: {
+    title: 'دليل الحسابات',
+    render: () => odayRenderChartOfAccounts()
+  },
+  trialBalance: {
+    title: 'ميزان المراجعة',
+    render: () => odayRenderTrialBalance()
+  },
+  vouchers: {
+    title: 'السندات',
+    render: () => odayRenderVouchers()
+  },
+  cash: {
+    title: 'الصندوق والبنوك',
+    render: () => odayRenderCashOverview()
+  },
+  customers: {
+    title: 'العملاء',
+    render: () => odayRenderParties('customer')
+  },
+  suppliers: {
+    title: 'الموردون',
+    render: () => odayRenderParties('supplier')
+  },
+  expenses: {
+    title: 'المصروفات',
+    render: () => odayRenderExpenses()
+  },
+  payroll: {
+    title: 'الرواتب',
+    render: () => odayRenderPayroll()
+  },
+  assets: {
+    title: 'الأصول والإهلاك',
+    render: () => odayRenderAssets()
+  },
+  returns: {
+    title: 'المرتجعات',
+    render: () => odayRenderReturns()
+  },
+  reports: {
+    title: 'التقارير',
+    render: () => odayRenderReports()
+  },
+  backup: {
+    title: 'النسخ الاحتياطي',
+    render: () => odayRenderBackup()
+  }
+};
+
+function odayRenderDashboard() {
+  const inventory = odayInventorySummary();
+  const profit = odayProfitLoss();
+  const cash = odayCashFlowSummary();
+  const sales = odaySalesPurchaseSummary();
+
+  return `
+    <div class="grid">
+      <div class="card">
+        <h3>عدد الأصناف</h3>
+        <h2>${inventory.count}</h2>
+      </div>
+      <div class="card">
+        <h3>قيمة المخزون</h3>
+        <h2>${inventory.value.toFixed(2)}</h2>
+      </div>
+      <div class="card">
+        <h3>صافي الربح المسجل</h3>
+        <h2>${profit.netProfit.toFixed(2)}</h2>
+      </div>
+      <div class="card">
+        <h3>صافي التدفق النقدي</h3>
+        <h2>${cash.netCashFlow.toFixed(2)}</h2>
+      </div>
+      <div class="card">
+        <h3>إجمالي المبيعات</h3>
+        <h2>${sales.salesTotal.toFixed(2)}</h2>
+      </div>
+      <div class="card">
+        <h3>أصناف منخفضة</h3>
+        <h2>${inventory.low.length}</h2>
+      </div>
+    </div>
+    <div class="card">
+      <h3>تنبيهات المخزون</h3>
+      ${
+        inventory.low.length
+          ? inventory.low.map(item => `
+              <p>⚠️ ${esc(item.name)} — الكمية ${item.quantity}</p>
+            `).join('')
+          : '<p>لا توجد أصناف منخفضة حالياً</p>'
+      }
+    </div>
+  `;
+}
+
+function odayOpenModule(moduleKey) {
+  const module = ODAY_MODULES[moduleKey];
+
+  if (!module) {
+    alert('القسم غير موجود');
+    return false;
+  }
+
+  const content = module.render();
+
+  const titleElement =
+    document.querySelector('#pageTitle') ||
+    document.querySelector('.page-title');
+
+  const contentElement =
+    document.querySelector('#mainContent') ||
+    document.querySelector('#content') ||
+    document.querySelector('main');
+
+  if (!contentElement) {
+    alert('لم يتم العثور على منطقة عرض الصفحات');
+    return false;
+  }
+
+  if (titleElement) titleElement.textContent = module.title;
+
+  contentElement.innerHTML = content;
+
+  document.querySelectorAll('[data-oday-module]').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.odayModule === moduleKey
+    );
+  });
+
+  localStorage.setItem('oday_active_module', moduleKey);
+
+  return true;
+}
+
+function odayBindModuleNavigation() {
+  document.querySelectorAll('[data-oday-module]').forEach(button => {
+    button.addEventListener('click', () => {
+      odayOpenModule(button.dataset.odayModule);
+    });
+  });
+}
+
+function odayModuleNavigationHTML() {
+  return Object.entries(ODAY_MODULES).map(([key, module]) => `
+    <button
+      type="button"
+      class="nav-item"
+      data-oday-module="${key}"
+      onclick="odayOpenModule('${key}')"
+    >
+      ${module.title}
+    </button>
+  `).join('');
+}
+
+window.odayOpenModule = odayOpenModule;
+window.odayBindModuleNavigation = odayBindModuleNavigation;
+window.odayModuleNavigationHTML = odayModuleNavigationHTML;
+window.odayRenderDashboard = odayRenderDashboard;
+
+/* End of Part 11 */
+/* =====================================
+   ODAY ACCOUNTING - PART 12
+   INVOICE / INVENTORY / JOURNAL LINK
+===================================== */
+
+function odayGetInvoiceItems(invoice) {
+  return Array.isArray(invoice.items) ? invoice.items : [];
+}
+
+function odayGetInvoiceNumber(invoice) {
+  return invoice.invoiceNumber ||
+         invoice.invoice_number ||
+         invoice.number ||
+         invoice.id;
+}
+
+function odayGetInvoiceDate(invoice) {
+  return invoice.date ||
+         invoice.invoiceDate ||
+         invoice.invoice_date ||
+         new Date().toISOString().slice(0, 10);
+}
+
+function odayGetInvoiceParty(invoice, type) {
+  return type === 'sales'
+    ? invoice.customerId || invoice.customer_id
+    : invoice.supplierId || invoice.supplier_id;
+}
+
+function odayGetInvoiceTotal(invoice) {
+  return Number(invoice.total || 0);
+}
+
+function odayGetInvoicePaid(invoice) {
+  return Number(invoice.paid || 0);
+}
+
+function odayGetInvoicePaymentMethod(invoice) {
+  return invoice.paymentMethod ||
+         invoice.payment_method ||
+         'cash';
+}
+
+function odayGetItemQuantity(item) {
+  return Number(item.quantity || item.qty || 0);
+}
+
+function odayGetItemPrice(item) {
+  return Number(
+    item.price ||
+    item.unitPrice ||
+    item.unit_price ||
+    item.salePrice ||
+    item.purchasePrice ||
+    0
+  );
+}
+
+function odayGetItemName(item) {
+  return item.name || item.productName || item.product_name || 'صنف';
+}
+
+function odayFindInventoryItem(item) {
+  const inventory = odayGetInventory();
+
+  const id = item.productId || item.product_id || item.id;
+  const barcode = item.barcode || item.code;
+
+  return inventory.find(product =>
+    (id && product.id === id) ||
+    (barcode && product.barcode === barcode) ||
+    product.name === odayGetItemName(item)
+  );
+}
+
+function odayGetPaymentAccount(method) {
+  const accounts = {
+    cash: '1110',
+    bank: '1120',
+    visa: '1130',
+    credit: '1200'
+  };
+
+  return accounts[method] || '1110';
+}
+
+function odayCreateInvoiceJournal(type, invoice) {
+  const total = odayGetInvoiceTotal(invoice);
+  const paid = odayGetInvoicePaid(invoice);
+  const method = odayGetInvoicePaymentMethod(invoice);
+  const number = odayGetInvoiceNumber(invoice);
+
+  if (!total || total < 0 || paid < 0 || paid > total) {
+    throw new Error('قيمة الفاتورة أو المدفوع غير صحيح');
+  }
+
+  const partyAccount = type === 'sales' ? '1200' : '2100';
+  const paymentAccount = odayGetPaymentAccount(method);
+  const remaining = total - paid;
+
+  const lines = [];
+
+  if (type === 'sales') {
+    if (paid > 0) {
+      lines.push({
+        accountCode: paymentAccount,
+        debit: paid,
+        credit: 0
+      });
+    }
+
+    if (remaining > 0) {
+      lines.push({
+        accountCode: partyAccount,
+        debit: remaining,
+        credit: 0
+      });
+    }
+
+    lines.push({
+      accountCode: '4100',
+      debit: 0,
+      credit: total
+    });
+  } else {
+    if (paid > 0) {
+      lines.push({
+        accountCode: '1300',
+        debit: paid,
+        credit: 0
+      });
+
+      lines.push({
+        accountCode: paymentAccount,
+        debit: 0,
+        credit: paid
+      });
+    }
+
+    if (remaining > 0) {
+      lines.push({
+        accountCode: '1300',
+        debit: remaining,
+        credit: 0
+      });
+
+      lines.push({
+        accountCode: partyAccount,
+        debit: 0,
+        credit: remaining
+      });
+    }
+  }
+
+  const debit = lines.reduce((sum, line) => sum + line.debit, 0);
+  const credit = lines.reduce((sum, line) => sum + line.credit, 0);
+
+  if (Math.abs(debit - credit) > 0.001) {
+    throw new Error('القيد غير متوازن');
+  }
+
+  return {
+    date: odayGetInvoiceDate(invoice),
+    description: `${type === 'sales' ? 'فاتورة مبيعات' : 'فاتورة مشتريات'} رقم ${number}`,
+    reference: number,
+    lines,
+    status: 'posted'
+  };
+}
+
+function odayValidateInvoiceStock(type, invoice) {
+  const items = odayGetInvoiceItems(invoice);
+
+  if (!items.length) {
+    throw new Error('الفاتورة لا تحتوي على أصناف');
+  }
+
+  for (const item of items) {
+    const quantity = odayGetItemQuantity(item);
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new Error('كمية أحد الأصناف غير صحيحة');
+    }
+
+    const product = odayFindInventoryItem(item);
+
+    if (!product) {
+      throw new Error(`الصنف غير موجود بالمخزون: ${odayGetItemName(item)}`);
+    }
+
+    if (
+      type === 'sales' &&
+      Number(product.quantity || 0) < quantity
+    ) {
+      throw new Error(`الكمية غير كافية للصنف: ${odayGetItemName(item)}`);
+    }
+  }
+
+  return true;
+}
+
+function odayApplyInvoiceStock(type, invoice) {
+  odayValidateInvoiceStock(type, invoice);
+
+  const items = odayGetInvoiceItems(invoice);
+  const movements = [];
+
+  for (const item of items) {
+    const product = odayFindInventoryItem(item);
+    const quantity = odayGetItemQuantity(item);
+    const price = odayGetItemPrice(item);
+
+    const direction = type === 'sales' ? -1 : 1;
+
+    const newQuantity =
+      Number(product.quantity || 0) + direction * quantity;
+
+    odayUpdateInventoryItem(product.id, {
+      ...product,
+      quantity: newQuantity,
+      purchasePrice:
+        type === 'purchases' ? price : product.purchasePrice
+    });
+
+    movements.push({
+      date: odayGetInvoiceDate(invoice),
+      productId: product.id,
+      productName: product.name,
+      type: type === 'sales' ? 'sale' : 'purchase',
+      quantity: direction * quantity,
+      reference: odayGetInvoiceNumber(invoice)
+    });
+  }
+
+  const oldMovements = odayGetStockMovements();
+
+  odaySaveStockMovements([
+    ...oldMovements,
+    ...movements
+  ]);
+
+  return true;
+}
+
+function odayLinkInvoice(type, invoice) {
+  const number = String(odayGetInvoiceNumber(invoice));
+
+  const linked = JSON.parse(
+    localStorage.getItem('oday_linked_invoices') || '[]'
+  );
+
+  if (linked.some(item => item.reference === number && item.type === type)) {
+    throw new Error('هذه الفاتورة سبق ربطها بالمخزون والقيود');
+  }
+
+  odayValidateInvoiceStock(type, invoice);
+
+  const journal = odayCreateInvoiceJournal(type, invoice);
+
+  odayApplyInvoiceStock(type, invoice);
+
+  odayPostJournalEntry(journal);
+
+  linked.push({
+    type,
+    reference: number,
+    linkedAt: new Date().toISOString()
+  });
+
+  localStorage.setItem(
+    'oday_linked_invoices',
+    JSON.stringify(linked)
+  );
+
+  return true;
+}
+
+window.odayLinkInvoice = odayLinkInvoice;
+
+/* End of Part 12 */
+/* =====================================
+   ODAY ACCOUNTING - PART 13
+   CUSTOMER & SUPPLIER PAYMENTS
+===================================== */
+
+function odayGetPartyInvoices(type, partyId) {
+  const key = type === 'customer' ? 'oday_sales' : 'oday_purchases';
+
+  let invoices = [];
+
+  try {
+    invoices = JSON.parse(localStorage.getItem(key) || '[]');
+  } catch {
+    invoices = [];
+  }
+
+  return invoices.filter(invoice => {
+    const id = type === 'customer'
+      ? invoice.customerId || invoice.customer_id
+      : invoice.supplierId || invoice.supplier_id;
+
+    return String(id) === String(partyId);
+  });
+}
+
+function odayGetPartyOutstanding(type, partyId) {
+  return odayGetPartyInvoices(type, partyId).reduce((sum, invoice) => {
+    const total = Number(invoice.total || 0);
+    const paid = Number(invoice.paid || 0);
+
+    return sum + Math.max(0, total - paid);
+  }, 0);
+}
+
+function odayGetPartyVoucherHistory() {
+  try {
+    return JSON.parse(
+      localStorage.getItem('oday_party_vouchers') || '[]'
+    );
+  } catch {
+    return [];
+  }
+}
+
+function odaySavePartyVoucherHistory(records) {
+  localStorage.setItem(
+    'oday_party_vouchers',
+    JSON.stringify(records)
+  );
+}
+
+function odayCreatePartyPayment({
+  type,
+  partyId,
+  amount,
+  method = 'cash',
+  date = new Date().toISOString().slice(0, 10),
+  notes = '',
+  invoiceId = null
+}) {
+  if (!['customer', 'supplier'].includes(type)) {
+    throw new Error('نوع الطرف غير صحيح');
+  }
+
+  amount = Number(amount);
+
+  if (!partyId || !Number.isFinite(amount) || amount <= 0) {
+    throw new Error('يرجى إدخال الطرف والمبلغ بشكل صحيح');
+  }
+
+  if (!['cash', 'bank', 'visa'].includes(method)) {
+    throw new Error('وسيلة الدفع غير صحيحة');
+  }
+
+  const accountCode = {
+    cash: '1110',
+    bank: '1120',
+    visa: '1130'
+  }[method];
+
+  const partyAccount = type === 'customer' ? '1200' : '2100';
+
+  const key = type === 'customer' ? 'oday_sales' : 'oday_purchases';
+
+  let invoices = JSON.parse(localStorage.getItem(key) || '[]');
+
+  const partyInvoices = invoices.filter(invoice => {
+    const id = type === 'customer'
+      ? invoice.customerId || invoice.customer_id
+      : invoice.supplierId || invoice.supplier_id;
+
+    return String(id) === String(partyId);
+  });
+
+  if (!partyInvoices.length) {
+    throw new Error('لا توجد فواتير مسجلة لهذا الطرف');
+  }
+
+  const outstanding = odayGetPartyOutstanding(type, partyId);
+
+  if (amount > outstanding + 0.001) {
+    throw new Error('المبلغ أكبر من الرصيد المستحق');
+  }
+
+  let remaining = amount;
+  const allocations = [];
+
+  const selectedInvoices = invoiceId
+    ? partyInvoices.filter(invoice => String(invoice.id) === String(invoiceId))
+    : partyInvoices;
+
+  if (!selectedInvoices.length) {
+    throw new Error('الفاتورة المحددة غير موجودة');
+  }
+
+  for (const invoice of selectedInvoices) {
+    if (remaining <= 0) break;
+
+    const total = Number(invoice.total || 0);
+    const paid = Number(invoice.paid || 0);
+    const due = Math.max(0, total - paid);
+
+    if (!due) continue;
+
+    const allocated = Math.min(due, remaining);
+
+    invoice.paid = paid + allocated;
+    remaining -= allocated;
+
+    allocations.push({
+      invoiceId: invoice.id,
+      invoiceNumber: invoice.invoiceNumber ||
+        invoice.invoice_number ||
+        invoice.number ||
+        invoice.id,
+      amount: allocated
+    });
+  }
+
+  if (remaining > 0.001) {
+    throw new Error('المبلغ أكبر من رصيد الفواتير المحددة');
+  }
+
+  const journalLines = type === 'customer'
+    ? [
+        { accountCode, debit: amount, credit: 0 },
+        { accountCode: partyAccount, debit: 0, credit: amount }
+      ]
+    : [
+        { accountCode: partyAccount, debit: amount, credit: 0 },
+        { accountCode, debit: 0, credit: amount }
+      ];
+
+  const journal = {
+    date,
+    description: type === 'customer'
+      ? 'سند قبض من عميل'
+      : 'سند دفع لمورد',
+    reference: `PV-${Date.now()}`,
+    lines: journalLines,
+    status: 'posted'
+  };
+
+  odayPostJournalEntry(journal);
+
+  localStorage.setItem(key, JSON.stringify(invoices));
+
+  const voucher = {
+    id: `PV-${Date.now()}`,
+    type,
+    partyId,
+    amount,
+    method,
+    date,
+    notes,
+    allocations,
+    journalReference: journal.reference,
+    createdAt: new Date().toISOString()
+  };
+
+  const history = odayGetPartyVoucherHistory();
+  history.push(voucher);
+  odaySavePartyVoucherHistory(history);
+
+  return voucher;
+}
+
+function odayGetPartyVoucherStatement(type, partyId) {
+  return odayGetPartyVoucherHistory()
+    .filter(voucher =>
+      voucher.type === type &&
+      String(voucher.partyId) === String(partyId)
+    )
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+
+function odayRenderPartyVoucherHistory(type, partyId) {
+  const records = odayGetPartyVoucherStatement(type, partyId);
+
+  if (!records.length) {
+    return '<p>لا توجد سندات مسجلة لهذا الطرف</p>';
+  }
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>رقم السند</th>
+            <th>النوع</th>
+            <th>طريقة الدفع</th>
+            <th>المبلغ</th>
+            <th>ملاحظات</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${records.map(record => `
+            <tr>
+              <td>${record.date}</td>
+              <td>${record.id}</td>
+              <td>${record.type === 'customer' ? 'قبض من عميل' : 'دفع لمورد'}</td>
+              <td>${record.method}</td>
+              <td>${Number(record.amount).toFixed(2)}</td>
+              <td>${esc(record.notes || '')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+window.odayCreatePartyPayment = odayCreatePartyPayment;
+window.odayGetPartyOutstanding = odayGetPartyOutstanding;
+window.odayRenderPartyVoucherHistory = odayRenderPartyVoucherHistory;
+
+/* End of Part 13 */
+/* =====================================
+   ODAY ACCOUNTING - PART 14
+   DASHBOARD & SMART ALERTS
+===================================== */
+
+function odayGetDashboardAlerts() {
+  const alerts = [];
+
+  // تنبيهات المخزون
+  const inventory = odayGetInventory();
+
+  inventory.forEach(item => {
+    const quantity = Number(item.quantity || 0);
+    const minimum = Number(item.minimumQuantity || item.minQuantity || 5);
+
+    if (quantity <= minimum) {
+      alerts.push({
+        type: 'warning',
+        title: 'مخزون منخفض',
+        message: `${item.name} — الكمية المتبقية ${quantity}`,
+        module: 'inventory'
+      });
+    }
+  });
+
+  // الفواتير المستحقة
+  ['sales', 'purchases'].forEach(type => {
+    const key = type === 'sales' ? 'oday_sales' : 'oday_purchases';
+
+    let invoices = [];
+
+    try {
+      invoices = JSON.parse(localStorage.getItem(key) || '[]');
+    } catch {
+      invoices = [];
+    }
+
+    invoices.forEach(invoice => {
+      const remaining =
+        Number(invoice.total || 0) - Number(invoice.paid || 0);
+
+      if (remaining > 0.001) {
+        alerts.push({
+          type: 'info',
+          title: type === 'sales'
+            ? 'مبلغ مستحق من عميل'
+            : 'مبلغ مستحق لمورد',
+          message: `الفاتورة ${odayGetInvoiceNumber(invoice)} — المتبقي ${remaining.toFixed(2)}`,
+          module: type
+        });
+      }
+    });
+  });
+
+  // تنبيهات المصروفات
+  const expenses = odayGetExpenses();
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const todayExpenses = expenses.filter(expense =>
+    String(expense.date || '').slice(0, 10) === today
+  );
+
+  const totalTodayExpenses = todayExpenses.reduce(
+    (sum, expense) => sum + Number(expense.amount || 0),
+    0
+  );
+
+  if (totalTodayExpenses > 0) {
+    alerts.push({
+      type: 'info',
+      title: 'مصروفات اليوم',
+      message: `إجمالي المصروفات اليوم ${totalTodayExpenses.toFixed(2)}`,
+      module: 'expenses'
+    });
+  }
+
+  return alerts;
+}
+
+function odayGetDashboardMetrics() {
+  const inventory = odayInventorySummary();
+  const profit = odayProfitLoss();
+  const cash = odayCashFlowSummary();
+  const sales = odaySalesPurchaseSummary();
+
+  const alerts = odayGetDashboardAlerts();
+
+  return {
+    inventoryCount: inventory.count,
+    inventoryValue: inventory.value,
+    lowStockCount: inventory.low.length,
+    netProfit: profit.netProfit,
+    cashBalance: cash.netCashFlow,
+    salesTotal: sales.salesTotal,
+    purchasesTotal: sales.purchasesTotal,
+    alertsCount: alerts.length
+  };
+}
+
+function odayRenderSmartAlerts() {
+  const alerts = odayGetDashboardAlerts();
+
+  if (!alerts.length) {
+    return `
+      <div class="card">
+        <h3>التنبيهات</h3>
+        <p>لا توجد تنبيهات حالياً</p>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card">
+      <h3>التنبيهات (${alerts.length})</h3>
+
+      <div class="oday-alert-list">
+        ${alerts.map(alert => `
+          <div class="oday-alert oday-alert-${alert.type}">
+            <div>
+              <strong>${esc(alert.title)}</strong>
+              <p>${esc(alert.message)}</p>
+            </div>
+
+            <button
+              type="button"
+              onclick="odayOpenModule('${alert.module}')"
+            >
+              عرض القسم
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function odayRenderDashboardCards() {
+  const metrics = odayGetDashboardMetrics();
+
+  const cards = [
+    ['عدد الأصناف', metrics.inventoryCount],
+    ['قيمة المخزون', metrics.inventoryValue.toFixed(2)],
+    ['إجمالي المبيعات', metrics.salesTotal.toFixed(2)],
+    ['إجمالي المشتريات', metrics.purchasesTotal.toFixed(2)],
+    ['صافي الربح المسجل', metrics.netProfit.toFixed(2)],
+    ['صافي حركة النقد', metrics.cashBalance.toFixed(2)],
+    ['أصناف منخفضة', metrics.lowStockCount],
+    ['عدد التنبيهات', metrics.alertsCount]
+  ];
+
+  return `
+    <div class="grid">
+      ${cards.map(([title, value]) => `
+        <div class="card">
+          <h3>${title}</h3>
+          <h2>${value}</h2>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function odayRenderDashboardFull() {
+  return `
+    <section class="oday-dashboard">
+      <h2>نظرة عامة على النشاط</h2>
+
+      ${odayRenderDashboardCards()}
+
+      ${odayRenderSmartAlerts()}
+    </section>
+  `;
+}
+
+window.odayGetDashboardAlerts = odayGetDashboardAlerts;
+window.odayGetDashboardMetrics = odayGetDashboardMetrics;
+window.odayRenderSmartAlerts = odayRenderSmartAlerts;
+window.odayRenderDashboardCards = odayRenderDashboardCards;
+window.odayRenderDashboardFull = odayRenderDashboardFull;
+
+/* End of Part 14 */
+/* =====================================
+   ODAY ACCOUNTING - PART 15
+   SETTINGS / USERS / PERMISSIONS
+===================================== */
+
+const ODAY_DEFAULT_SETTINGS = {
+  companyName: 'ODAY ACCOUNTING',
+  currency: '₪',
+  language: 'ar',
+  dateFormat: 'YYYY-MM-DD',
+  lowStockLimit: 5,
+  allowNegativeStock: false,
+  theme: 'dark'
+};
+
+const ODAY_ROLES = {
+  owner: {
+    label: 'المالك',
+    permissions: ['all']
+  },
+  accountant: {
+    label: 'محاسب',
+    permissions: [
+      'dashboard',
+      'sales',
+      'purchases',
+      'returns',
+      'vouchers',
+      'inventory',
+      'customers',
+      'suppliers',
+      'expenses',
+      'journal',
+      'accounts',
+      'trialBalance',
+      'reports'
+    ]
+  },
+  cashier: {
+    label: 'كاشير',
+    permissions: [
+      'dashboard',
+      'sales',
+      'customers',
+      'vouchers'
+    ]
+  }
+};
+
+function odayGetSettings() {
+  try {
+    return {
+      ...ODAY_DEFAULT_SETTINGS,
+      ...JSON.parse(localStorage.getItem('oday_settings') || '{}')
+    };
+  } catch {
+    return { ...ODAY_DEFAULT_SETTINGS };
+  }
+}
+
+function odaySaveSettings(settings) {
+  const updated = {
+    ...odayGetSettings(),
+    ...settings
+  };
+
+  localStorage.setItem('oday_settings', JSON.stringify(updated));
+
+  return updated;
+}
+
+function odayGetUsers() {
+  try {
+    return JSON.parse(localStorage.getItem('oday_users') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function odaySaveUsers(users) {
+  localStorage.setItem('oday_users', JSON.stringify(users));
+}
+
+function odayAddUser({
+  name,
+  username,
+  password,
+  role = 'cashier'
+}) {
+  if (!name || !username || !password) {
+    throw new Error('يرجى تعبئة جميع بيانات المستخدم');
+  }
+
+  if (!ODAY_ROLES[role]) {
+    throw new Error('صلاحية المستخدم غير صحيحة');
+  }
+
+  const users = odayGetUsers();
+
+  if (users.some(user => user.username === username)) {
+    throw new Error('اسم المستخدم مستخدم مسبقاً');
+  }
+
+  const user = {
+    id: `USR-${Date.now()}`,
+    name,
+    username,
+    password,
+    role,
+    active: true,
+    createdAt: new Date().toISOString()
+  };
+
+  users.push(user);
+  odaySaveUsers(users);
+
+  return user;
+}
+
+function odayUpdateUser(userId, changes) {
+  const users = odayGetUsers();
+
+  const index = users.findIndex(user => user.id === userId);
+
+  if (index === -1) {
+    throw new Error('المستخدم غير موجود');
+  }
+
+  if (changes.role && !ODAY_ROLES[changes.role]) {
+    throw new Error('الصلاحية غير صحيحة');
+  }
+
+  users[index] = {
+    ...users[index],
+    ...changes,
+    id: users[index].id
+  };
+
+  odaySaveUsers(users);
+
+  return users[index];
+}
+
+function odayDeleteUser(userId) {
+  const users = odayGetUsers();
+
+  const updated = users.filter(user => user.id !== userId);
+
+  if (updated.length === users.length) {
+    throw new Error('المستخدم غير موجود');
+  }
+
+  odaySaveUsers(updated);
+
+  return true;
+}
+
+function odayHasPermission(role, moduleKey) {
+  const roleData = ODAY_ROLES[role];
+
+  if (!roleData) return false;
+
+  return roleData.permissions.includes('all') ||
+    roleData.permissions.includes(moduleKey);
+}
+
+function odayGetCurrentUser() {
+  try {
+    const userId = localStorage.getItem('oday_current_user');
+
+    if (!userId) return null;
+
+    return odayGetUsers().find(user => user.id === userId) || null;
+  } catch {
+    return null;
+  }
+}
+
+function odaySetCurrentUser(userId) {
+  const user = odayGetUsers().find(item =>
+    item.id === userId && item.active
+  );
+
+  if (!user) {
+    throw new Error('المستخدم غير موجود أو غير نشط');
+  }
+
+  localStorage.setItem('oday_current_user', user.id);
+
+  return user;
+}
+
+function odayLogout() {
+  localStorage.removeItem('oday_current_user');
+  location.reload();
+}
+
+function odayRenderSettings() {
+  const settings = odayGetSettings();
+
+  return `
+    <div class="card">
+      <h3>إعدادات النظام</h3>
+
+      <label>اسم المنشأة</label>
+      <input id="odayCompanyName" value="${esc(settings.companyName)}">
+
+      <label>العملة</label>
+      <input id="odayCurrency" value="${esc(settings.currency)}">
+
+      <label>الحد الأدنى للمخزون</label>
+      <input id="odayLowStockLimit" type="number"
+        min="0" value="${Number(settings.lowStockLimit)}">
+
+      <label>السماح بالمخزون السالب</label>
+      <select id="odayNegativeStock">
+        <option value="false" ${!settings.allowNegativeStock ? 'selected' : ''}>لا</option>
+        <option value="true" ${settings.allowNegativeStock ? 'selected' : ''}>نعم</option>
+      </select>
+
+      <button type="button" onclick="odaySaveSettingsFromForm()">
+        حفظ الإعدادات
+      </button>
+    </div>
+  `;
+}
+
+function odaySaveSettingsFromForm() {
+  const name = document.getElementById('odayCompanyName');
+  const currency = document.getElementById('odayCurrency');
+  const limit = document.getElementById('odayLowStockLimit');
+  const negative = document.getElementById('odayNegativeStock');
+
+  if (!name || !currency || !limit || !negative) return;
+
+  const lowStockLimit = Number(limit.value);
+
+  if (!Number.isFinite(lowStockLimit) || lowStockLimit < 0) {
+    alert('الحد الأدنى للمخزون غير صحيح');
+    return;
+  }
+
+  odaySaveSettings({
+    companyName: name.value.trim(),
+    currency: currency.value.trim(),
+    lowStockLimit,
+    allowNegativeStock: negative.value === 'true'
+  });
+
+  alert('تم حفظ الإعدادات محلياً');
+}
+
+function odayRenderUsers() {
+  const users = odayGetUsers();
+
+  return `
+    <div class="card">
+      <h3>المستخدمون والصلاحيات</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>اسم المستخدم</th>
+              <th>الدور</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${users.map(user => `
+              <tr>
+                <td>${esc(user.name)}</td>
+                <td>${esc(user.username)}</td>
+                <td>${ODAY_ROLES[user.role]?.label || 'غير معروف'}</td>
+                <td>${user.active ? 'نشط' : 'موقوف'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.odayGetSettings = odayGetSettings;
+window.odaySaveSettings = odaySaveSettings;
+window.odayAddUser = odayAddUser;
+window.odayUpdateUser = odayUpdateUser;
+window.odayDeleteUser = odayDeleteUser;
+window.odayHasPermission = odayHasPermission;
+window.odayGetCurrentUser = odayGetCurrentUser;
+window.odaySetCurrentUser = odaySetCurrentUser;
+window.odayLogout = odayLogout;
+window.odayRenderSettings = odayRenderSettings;
+window.odayRenderUsers = odayRenderUsers;
+window.odaySaveSettingsFromForm = odaySaveSettingsFromForm;
+
+/* End of Part 15 */
+/* =====================================
+   ODAY ACCOUNTING - PART 16
+   RESPONSIVE UI & GLASS DESIGN
+===================================== */
+
+(function odayResponsiveDesign() {
+  if (document.getElementById('oday-responsive-style')) return;
+
+  const style = document.createElement('style');
+  style.id = 'oday-responsive-style';
+
+  style.textContent = `
+    :root {
+      --oday-bg: #080f20;
+      --oday-panel: rgba(19, 32, 57, .78);
+      --oday-panel-light: rgba(255, 255, 255, .055);
+      --oday-border: rgba(255, 255, 255, .09);
+      --oday-text: #edf4ff;
+      --oday-muted: #94a6c3;
+      --oday-green: #12b886;
+      --oday-green-light: #42e0b0;
+      --oday-red: #ff647c;
+      --oday-radius: 18px;
+      --oday-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 10% 10%, rgba(18,184,134,.10), transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(59,130,246,.09), transparent 32%),
+        var(--oday-bg);
+      color: var(--oday-text);
+      font-family: "Cairo", "Tahoma", sans-serif;
+    }
+
+    .card,
+    .stat-card,
+    .oday-alert,
+    .modal-content {
+      background: var(--oday-panel);
+      border: 1px solid var(--oday-border);
+      border-radius: var(--oday-radius);
+      box-shadow: var(--oday-shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .card {
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h3 {
+      color: var(--oday-green-light);
+      margin-top: 0;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid rgba(18,184,134,.25);
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #12b886, #087f5b);
+      color: white;
+      font-family: inherit;
+      font-weight: 700;
+      transition: .2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      margin: 7px 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--oday-border);
+      background: rgba(4, 12, 27, .65);
+      color: var(--oday-text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--oday-green);
+      box-shadow: 0 0 0 3px rgba(18,184,134,.12);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th,
+    td {
+      padding: 13px;
+      text-align: right;
+      border-bottom: 1px solid var(--oday-border);
+    }
+
+    th {
+      color: var(--oday-green-light);
+      background: rgba(18,184,134,.07);
+    }
+
+    tr:hover td {
+      background: rgba(255,255,255,.025);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid .card {
+      margin: 0;
+      min-width: 0;
+    }
+
+    .grid h2 {
+      color: var(--oday-green-light);
+      font-size: 27px;
+      overflow-wrap: anywhere;
+    }
+
+    .nav-item.active,
+    .nav-item[aria-current="page"] {
+      background: rgba(18,184,134,.16);
+      border-color: var(--oday-green);
+      color: var(--oday-green-light);
+    }
+
+    .oday-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      margin: 10px 0;
+    }
+
+    .oday-alert-warning {
+      border-right: 4px solid #f59f00;
+    }
+
+    .oday-alert-info {
+      border-right: 4px solid #339af0;
+    }
+
+    .oday-alert p {
+      color: var(--oday-muted);
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 650px) {
+      body {
+        font-size: 14px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .grid h2 {
+        font-size: 21px;
+      }
+
+      button {
+        padding: 9px 12px;
+      }
+
+      .oday-alert {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .oday-alert button {
+        width: 100%;
+      }
+
+      table {
+        min-width: 560px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
+
+/* End of Part 16 */
+/* =====================================
+   ODAY ACCOUNTING - PART 17
+   SYSTEM DIAGNOSTICS & VALIDATION
+===================================== */
+
+function odayRunSystemDiagnostics() {
+  const results = [];
+
+  function check(name, callback) {
+    try {
+      const result = callback();
+
+      results.push({
+        name,
+        status: result === false ? 'warning' : 'success',
+        message: result === false ? 'يحتاج مراجعة' : 'متاح'
+      });
+    } catch (error) {
+      results.push({
+        name,
+        status: 'error',
+        message: error.message || 'حدث خطأ'
+      });
+    }
+  }
+
+  check('المخزون', () => Array.isArray(odayGetInventory()));
+  check('حركات المخزون', () => Array.isArray(odayGetStockMovements()));
+  check('القيود اليومية', () => Array.isArray(odayGetJournalEntries()));
+  check('دليل الحسابات', () => Array.isArray(odayGetAccounts()));
+  check('السندات', () => Array.isArray(odayGetVouchers()));
+  check('العملاء والموردون', () => Array.isArray(odayGetParties()));
+  check('المصروفات', () => Array.isArray(odayGetExpenses()));
+  check('الموظفون', () => Array.isArray(odayGetEmployees()));
+  check('الأصول', () => Array.isArray(odayGetAssets()));
+  check('المرتجعات', () => Array.isArray(odayGetReturns()));
+  check('المستخدمون', () => Array.isArray(odayGetUsers()));
+  check('الإعدادات', () => !!odayGetSettings());
+
+  check('دوال ربط الفواتير', () =>
+    typeof odayLinkInvoice === 'function'
+  );
+
+  check('دوال سندات العملاء والموردين', () =>
+    typeof odayCreatePartyPayment === 'function'
+  );
+
+  check('دوال التقارير', () =>
+    typeof odayRenderReports === 'function'
+  );
+
+  return results;
+}
+
+function odayRenderSystemDiagnostics() {
+  const results = odayRunSystemDiagnostics();
+
+  const success = results.filter(x => x.status === 'success').length;
+  const warnings = results.filter(x => x.status === 'warning').length;
+  const errors = results.filter(x => x.status === 'error').length;
+
+  return `
+    <div class="card">
+      <h3>فحص النظام</h3>
+
+      <div class="grid">
+        <div class="card">
+          <h3>الفحوصات الناجحة</h3>
+          <h2>${success}</h2>
+        </div>
+
+        <div class="card">
+          <h3>تحذيرات</h3>
+          <h2>${warnings}</h2>
+        </div>
+
+        <div class="card">
+          <h3>أخطاء</h3>
+          <h2>${errors}</h2>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>القسم</th>
+              <th>النتيجة</th>
+              <th>التفاصيل</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${results.map(result => `
+              <tr>
+                <td>${esc(result.name)}</td>
+                <td>
+                  ${
+                    result.status === 'success'
+                      ? '✓ ناجح'
+                      : result.status === 'warning'
+                        ? '⚠ تحذير'
+                        : '✕ خطأ'
+                  }
+                </td>
+                <td>${esc(result.message)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        هذا الفحص يتحقق من توفر بعض الدوال فقط،
+        ولا يثبت صحة العمليات المحاسبية أو سلامة البيانات.
+      </p>
+
+      <button type="button" onclick="odayRefreshDiagnostics()">
+        إعادة الفحص
+      </button>
+    </div>
+  `;
+}
+
+function odayRefreshDiagnostics() {
+  const content = document.querySelector('#mainContent') ||
+                  document.querySelector('#content') ||
+                  document.querySelector('main');
+
+  if (content) {
+    content.innerHTML = odayRenderSystemDiagnostics();
+  }
+}
+
+window.odayRunSystemDiagnostics = odayRunSystemDiagnostics;
+window.odayRenderSystemDiagnostics = odayRenderSystemDiagnostics;
+window.odayRefreshDiagnostics = odayRefreshDiagnostics;
+
+/* End of Part 17 */
+
+</script>
+</body>
+</html>
