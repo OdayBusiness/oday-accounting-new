@@ -5,87 +5,95 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>ODAY ERP | منصة الإدارة</title>
+<title>ODAY ERP | إدارة المنصة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#08111f;--panel:#111e31;--green:#12b886;--text:#f1f5f9;--muted:#91a0b5;--border:rgba(255,255,255,.09);--red:#fb7185}
+:root{--bg:#08111f;--panel:#111e31;--green:#12b886;--text:#f1f5f9;--muted:#91a0b5;--border:rgba(255,255,255,.09);--red:#fb7185;--gold:#fbbf24}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 10% 10%,#123a3a55,transparent 35%),var(--bg);color:var(--text);font-family:Cairo,sans-serif;min-height:100vh}
-button,input{font-family:inherit}
+button,input,select{font-family:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 #authScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
 .auth-card{width:100%;max-width:460px;padding:35px;background:#111e31ed;border:1px solid var(--border);border-radius:25px;box-shadow:0 25px 80px #0006}
 .brand{font-size:27px;font-weight:900;direction:ltr;text-align:center;margin-bottom:8px}
-.brand span{color:#39dfad}
+.brand span,.top-brand span{color:#39dfad}
 .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:30px}
 h2{font-size:23px;margin:0 0 8px}
 .desc{color:var(--muted);font-size:13px;margin:0 0 25px;line-height:2}
 .field{margin-bottom:18px}
 label{display:block;font-size:13px;margin-bottom:8px;font-weight:700}
-input{width:100%;height:51px;border-radius:12px;border:1px solid var(--border);background:#071321;color:white;padding:0 14px;outline:none}
-input:focus{border-color:var(--green)}
-.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:800;background:linear-gradient(110deg,#12b886,#08a878);color:#05271d}
-.btn:disabled{opacity:.55;cursor:wait}
-.btn.full{width:100%;height:52px}
+input,select{width:100%;height:48px;border-radius:12px;border:1px solid var(--border);background:#071321;color:white;padding:0 13px;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:800;background:linear-gradient(110deg,#12b886,#08a878);color:#05271d}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.full{width:100%;height:51px}
 .btn.secondary{background:#24364b;color:#e5edf5}
 .btn.danger{background:#482331;color:#ffb3c0}
+.btn.warning{background:#493b20;color:#ffda82}
+.btn.small{padding:7px 10px;font-size:11px;margin:2px}
 .link{color:#55ddb0;font-size:12px;cursor:pointer}
 .auth-links{display:flex;justify-content:space-between;margin-top:18px}
-.notice{display:none;padding:12px;border-radius:10px;margin:15px 0;font-size:12px;line-height:1.9}
+.notice{display:none;padding:12px;border-radius:10px;margin:15px 0;font-size:12px;line-height:1.9;overflow-wrap:anywhere}
 .notice.show{display:block}
 .notice.error{background:#fb71851b;color:#ff9eac;border:1px solid #fb718544}
 .notice.success{background:#12b8861b;color:#7be7c3;border:1px solid #12b88644}
 #appScreen{min-height:100vh}
 .topbar{height:75px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;background:#0c1929;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
 .top-brand{font-size:22px;font-weight:900;direction:ltr}
-.top-brand span{color:#39dfad}
-.top-actions{display:flex;align-items:center;gap:12px}
+.top-actions{display:flex;align-items:center;gap:10px}
 .user-email{font-size:12px;color:var(--muted);direction:ltr}
 .shell{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 75px)}
 .sidebar{background:#0c1929;border-left:1px solid var(--border);padding:22px 14px}
 .side-title{font-size:11px;color:#71849a;padding:10px 12px}
-.nav{width:100%;text-align:right;background:transparent;color:#aebdcd;border:0;padding:13px 14px;border-radius:11px;margin:3px 0;font-size:13px}
+.nav{width:100%;text-align:right;background:transparent;color:#aebdcd;border:0;padding:12px 14px;border-radius:11px;margin:3px 0;font-size:13px}
 .nav.active,.nav:hover{background:#12b8861c;color:#63e5bd}
 .main{padding:28px;min-width:0}
-.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
 .page-head h1{font-size:25px;margin:0 0 5px}
 .page-head p{font-size:12px;color:var(--muted);margin:0}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
-.stat{padding:20px;background:linear-gradient(145deg,#15283b,#101d30);border:1px solid var(--border);border-radius:16px}
+.stat{padding:19px;background:linear-gradient(145deg,#15283b,#101d30);border:1px solid var(--border);border-radius:16px}
 .stat-label{font-size:12px;color:var(--muted)}
-.stat-value{font-size:27px;font-weight:900;margin-top:8px}
+.stat-value{font-size:27px;font-weight:900;margin-top:7px}
 .stat-icon{float:left;color:#4de0b1;font-size:19px}
-.panel{background:#111e31d9;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;min-width:0}
-.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px}
+.panel{background:#111e31d9;border:1px solid var(--border);border-radius:16px;padding:19px;margin-bottom:18px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px;flex-wrap:wrap}
 .panel-head h3{font-size:15px;margin:0}
 .table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:550px;font-size:12px}
-th,td{text-align:right;padding:13px 11px;border-bottom:1px solid var(--border);white-space:nowrap}
-th{color:#8fa2b8;font-weight:700}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{color:#8fa2b8;font-weight:700;white-space:nowrap}
 td{color:#dce5ee}
-.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
-.status{padding:4px 9px;border-radius:20px;background:#12b8861a;color:#69dfb8;font-size:11px}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#12b8861a;color:#69dfb8;font-size:11px}
 .status.pending{background:#fbbf241a;color:#facc70}
-.status.suspended,.status.closed{background:#fb71851a;color:#ff9aaa}
-.error-text{color:#ff9aaa;font-size:12px;line-height:2}
+.status.suspended,.status.closed,.status.rejected{background:#fb71851a;color:#ff9aaa}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
 .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .info-box{padding:14px;border-radius:12px;background:#081625;border:1px solid var(--border);overflow-wrap:anywhere}
 .info-box small{display:block;color:var(--muted);margin-bottom:5px}
 .info-box strong{font-size:13px}
-@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+.cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mini-card{background:#081625;border:1px solid var(--border);border-radius:12px;padding:15px}
+.mini-card strong{display:block;margin-bottom:5px}
+.mini-card small{color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar input{max-width:260px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.cards-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){
- .shell{grid-template-columns:1fr}
- .sidebar{display:flex;overflow:auto;padding:8px;border-left:0;border-bottom:1px solid var(--border);gap:5px}
- .side-title{display:none}
- .nav{white-space:nowrap;width:auto;margin:0;padding:10px}
- .main{padding:17px}
- .topbar{padding:0 14px}
- .user-email{display:none}
- .page-head h1{font-size:21px}
- .auth-card{padding:27px 20px}
- .info-grid{grid-template-columns:1fr}
+.shell{grid-template-columns:1fr}
+.sidebar{display:flex;overflow:auto;padding:8px;border-left:0;border-bottom:1px solid var(--border);gap:5px}
+.side-title{display:none}
+.nav{white-space:nowrap;width:auto;margin:0;padding:10px}
+.main{padding:15px}
+.topbar{padding:0 12px}
+.user-email{display:none}
+.page-head h1{font-size:21px}
+.auth-card{padding:27px 20px}
+.info-grid,.cards-grid{grid-template-columns:1fr}
+.top-actions{gap:5px}
+.top-actions .btn{padding:9px;font-size:11px}
 }
 </style>
 </head>
@@ -111,9 +119,7 @@ td{color:#dce5ee}
     </div>
     <button class="btn full" id="loginBtn" type="submit">تسجيل الدخول ←</button>
    </form>
-   <div class="auth-links">
-    <span class="link" id="forgotLink">نسيت كلمة المرور؟</span>
-   </div>
+   <div class="auth-links"><span class="link" id="forgotLink">نسيت كلمة المرور؟</span></div>
   </div>
 
   <div id="forgotView" class="hidden">
@@ -135,14 +141,8 @@ td{color:#dce5ee}
    <p class="desc">أدخل كلمة المرور الجديدة لحسابك.</p>
    <div id="resetNotice" class="notice"></div>
    <form id="resetForm">
-    <div class="field">
-     <label>كلمة المرور الجديدة</label>
-     <input id="newPassword" type="password" minlength="8" required>
-    </div>
-    <div class="field">
-     <label>تأكيد كلمة المرور</label>
-     <input id="confirmPassword" type="password" minlength="8" required>
-    </div>
+    <div class="field"><label>كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="8" required></div>
+    <div class="field"><label>تأكيد كلمة المرور</label><input id="confirmPassword" type="password" minlength="8" required></div>
     <button class="btn full" type="submit">حفظ كلمة المرور</button>
    </form>
   </div>
@@ -154,7 +154,7 @@ td{color:#dce5ee}
   <div class="top-brand">ODAY <span>ERP</span></div>
   <div class="top-actions">
    <span class="user-email" id="currentEmail"></span>
-   <button class="btn secondary" id="refreshBtn">تحديث البيانات</button>
+   <button class="btn secondary" id="refreshBtn">تحديث</button>
    <button class="btn danger" id="logoutBtn">خروج</button>
   </div>
  </header>
@@ -167,6 +167,8 @@ td{color:#dce5ee}
    <button class="nav" data-page="applications">✉ طلبات الانضمام</button>
    <button class="nav" data-page="subscriptions">◈ الاشتراكات</button>
    <button class="nav" data-page="groups">⌘ مجموعات الشركات</button>
+   <button class="nav" data-page="plans">◇ الخطط والاشتراكات</button>
+   <button class="nav" data-page="activities">▤ الأنشطة التجارية</button>
   </aside>
 
   <main class="main">
@@ -176,7 +178,6 @@ td{color:#dce5ee}
      <p id="pageDesc">مركز التحكم الرئيسي بمنصة ODAY ERP</p>
     </div>
    </div>
-
    <div id="dashboardNotice" class="notice"></div>
 
    <section id="overviewPage">
@@ -187,14 +188,14 @@ td{color:#dce5ee}
      <div class="stat"><span class="stat-icon">⌘</span><div class="stat-label">مجموعات الشركات</div><div class="stat-value" id="groupCount">—</div></div>
     </div>
     <div class="panel">
-     <div class="panel-head"><h3>آخر المؤسسات المسجلة</h3></div>
+     <div class="panel-head"><h3>آخر المؤسسات المسجلة</h3><button class="btn secondary small" data-goto="organizations">عرض الكل</button></div>
      <div id="recentOrganizations" class="table-wrap"><div class="empty">جارٍ تحميل البيانات...</div></div>
     </div>
     <div class="panel">
-     <div class="panel-head"><h3>حالة الاتصال</h3></div>
+     <div class="panel-head"><h3>حالة النظام</h3></div>
      <div class="info-grid">
       <div class="info-box"><small>المصادقة</small><strong id="authState">متصل</strong></div>
-      <div class="info-box"><small>صلاحية مالك المنصة</small><strong id="adminState">تم التحقق</strong></div>
+      <div class="info-box"><small>صلاحية مالك المنصة</small><strong id="adminState">قيد التحقق</strong></div>
       <div class="info-box"><small>قاعدة البيانات</small><strong id="dbState">جارٍ الفحص</strong></div>
       <div class="info-box"><small>الحساب الحالي</small><strong id="accountState">—</strong></div>
      </div>
@@ -203,7 +204,10 @@ td{color:#dce5ee}
 
    <section id="tablePage" class="hidden">
     <div class="panel">
-     <div class="panel-head"><h3 id="tableTitle">البيانات</h3></div>
+     <div class="panel-head">
+      <h3 id="tableTitle">البيانات</h3>
+      <div class="toolbar"><input id="tableSearch" placeholder="بحث في البيانات..."></div>
+     </div>
      <div id="tableContent" class="table-wrap"></div>
     </div>
    </section>
@@ -212,17 +216,23 @@ td{color:#dce5ee}
 </section>
 
 <script>
-const SUPABASE_URL = "https://aibybjmsrfxkuncrappo.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_t-CRsg0cSlNh_C88a6ZndQ_C1zCg8Ft";
+const SUPABASE_URL="https://aibybjmsrfxkuncrappo.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_t-CRsg0cSlNh_C88a6ZndQ_C1zCg8Ft";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
  auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
 });
 
 let currentUser=null;
-let dashboardData={};
 let activePage="overview";
-let recoveryMode=false;
+let dashboardData={
+ organizations:[],
+ applications:[],
+ subscriptions:[],
+ groups:[],
+ plans:[],
+ activities:[]
+};
 
 const $=id=>document.getElementById(id);
 
@@ -238,9 +248,8 @@ function showNotice(id,message,type="success"){
  el.className="notice show "+type;
 }
 function clearNotice(id){
- const el=$(id);
- el.textContent="";
- el.className="notice";
+ $(id).textContent="";
+ $(id).className="notice";
 }
 function showAuthView(view){
  ["loginView","forgotView","resetView"].forEach(id=>$(id).classList.toggle("hidden",id!==view));
@@ -258,12 +267,33 @@ function showApp(){
  $("currentEmail").textContent=currentUser?.email||"";
  $("accountState").textContent=currentUser?.email||"—";
 }
+function statusLabel(value){
+ const labels={
+  active:"نشط",pending:"قيد الانتظار",approved:"معتمد",
+  suspended:"موقوف",rejected:"مرفوض",expired:"منتهي",
+  cancelled:"ملغي",trial:"تجريبي",paid:"مدفوع",
+  unpaid:"غير مدفوع",invited:"مدعو"
+ };
+ return labels[String(value||"").toLowerCase()]||String(value||"غير محدد");
+}
 function statusHTML(value){
  const v=String(value??"");
  let cls="";
  if(["pending","invited"].includes(v))cls="pending";
- if(["suspended","closed","rejected"].includes(v))cls="suspended";
- return `<span class="status ${cls}">${escapeHTML(v||"غير محدد")}</span>`;
+ if(["suspended","closed","rejected","expired","cancelled"].includes(v))cls="suspended";
+ return `<span class="status ${cls}">${escapeHTML(statusLabel(v))}</span>`;
+}
+function formatDate(value){
+ if(!value)return "—";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return escapeHTML(value);
+ return d.toLocaleDateString("ar");
+}
+function setBusy(button,busy,label){
+ if(!button)return;
+ button.disabled=busy;
+ if(busy)button.dataset.oldText=button.textContent;
+ button.textContent=busy?"جارٍ التنفيذ...":(button.dataset.oldText||label||"تنفيذ");
 }
 
 async function verifyPlatformAdmin(user){
@@ -271,98 +301,289 @@ async function verifyPlatformAdmin(user){
   .select("user_id")
   .eq("user_id",user.id)
   .maybeSingle();
-
  if(error)throw new Error("تعذر التحقق من صلاحية مالك المنصة: "+error.message);
  if(!data)throw new Error("هذا الحساب غير مسجل كمالك للمنصة.");
  return true;
 }
 
 async function loadTable(table){
- const {data,error}=await db.from(table).select("*").limit(100);
+ const {data,error}=await db.from(table).select("*").limit(200);
  if(error)throw new Error("تعذر قراءة "+table+": "+error.message);
  return data||[];
 }
 
-function countText(data){
- return Array.isArray(data)?data.length:0;
-}
-
-function renderGenericTable(rows){
- if(!rows||!rows.length)return '<div class="empty">لا توجد سجلات حالياً.</div>';
- const preferred=["name","legal_name","organization_name","email","status","country","currency","created_at","plan_id","payment_status"];
- const keys=preferred.filter(k=>rows.some(r=>r&&Object.prototype.hasOwnProperty.call(r,k)));
- const cols=keys.length?keys:Object.keys(rows[0]||{}).filter(k=>typeof rows[0][k]!=="object").slice(0,6);
- if(!cols.length)return '<div class="empty">لا توجد بيانات قابلة للعرض.</div>';
- let html="<table><thead><tr>"+cols.map(k=>`<th>${escapeHTML(k)}</th>`).join("")+"</tr></thead><tbody>";
- rows.forEach(row=>{
-  html+="<tr>"+cols.map(k=>{
-   const value=row[k];
-   const output=k==="status"||k==="payment_status"?statusHTML(value):escapeHTML(value);
-   return `<td>${output}</td>`;
-  }).join("")+"</tr>";
- });
- return html+"</tbody></table>";
-}
-
 async function refreshDashboard(){
- showNotice("dashboardNotice","جارٍ تحميل بيانات المنصة...","success");
+ showNotice("dashboardNotice","جارٍ تحميل بيانات المنصة...");
  $("dbState").textContent="جارٍ الاتصال...";
- const tables=["organizations","organization_applications","subscriptions","company_groups"];
- const results=await Promise.allSettled(tables.map(loadTable));
- const names=["organizations","applications","subscriptions","groups"];
+
+ const requests=[
+  ["organizations","organizations"],
+  ["applications","organization_applications"],
+  ["subscriptions","subscriptions"],
+  ["groups","company_groups"],
+  ["plans","subscription_plans"],
+  ["activities","activity_types"]
+ ];
+
+ const results=await Promise.allSettled(requests.map(x=>loadTable(x[1])));
  const errors=[];
 
- results.forEach((result,i)=>{
+ results.forEach((result,index)=>{
+  const key=requests[index][0];
   if(result.status==="fulfilled"){
-   dashboardData[names[i]]=result.value;
+   dashboardData[key]=result.value;
   }else{
-   dashboardData[names[i]]=[];
+   dashboardData[key]=[];
    errors.push(result.reason.message);
   }
  });
 
- $("orgCount").textContent=countText(dashboardData.organizations);
- $("appCount").textContent=countText(dashboardData.applications);
- $("subCount").textContent=countText(dashboardData.subscriptions);
- $("groupCount").textContent=countText(dashboardData.groups);
+ $("orgCount").textContent=dashboardData.organizations.length;
+ $("appCount").textContent=dashboardData.applications.length;
+ $("subCount").textContent=dashboardData.subscriptions.length;
+ $("groupCount").textContent=dashboardData.groups.length;
+ $("recentOrganizations").innerHTML=renderTable(dashboardData.organizations.slice(0,8),"organizations",false);
 
- $("recentOrganizations").innerHTML=renderGenericTable((dashboardData.organizations||[]).slice(0,8));
  $("dbState").textContent=errors.length?"بعض الجداول غير متاحة":"تم الاتصال";
  $("adminState").textContent="تم التحقق";
  $("authState").textContent="متصل";
 
- if(errors.length){
-  showNotice("dashboardNotice",errors.join(" | "),"error");
- }else{
-  clearNotice("dashboardNotice");
- }
+ if(errors.length)showNotice("dashboardNotice",errors.join(" | "),"error");
+ else clearNotice("dashboardNotice");
+
  renderCurrentPage();
 }
 
+const columnLabels={
+ name:"الاسم",
+ legal_name:"الاسم القانوني",
+ organization_name:"اسم المؤسسة",
+ applicant_name:"اسم مقدم الطلب",
+ email:"البريد الإلكتروني",
+ phone:"الهاتف",
+ country:"الدولة",
+ currency_code:"العملة",
+ status:"الحالة",
+ created_at:"تاريخ الإنشاء",
+ approved_at:"تاريخ الاعتماد",
+ expires_at:"تاريخ الانتهاء",
+ starts_at:"تاريخ البداية",
+ plan_name:"الخطة",
+ payment_status:"حالة الدفع",
+ tax_number:"الرقم الضريبي",
+ branch_code:"رمز الفرع",
+ price:"السعر",
+ billing_period:"دورة الفوترة",
+ max_branches:"عدد الفروع",
+ max_users:"عدد المستخدمين",
+ code:"الرمز",
+ name_ar:"الاسم بالعربية",
+ name_en:"الاسم بالإنجليزية",
+ is_active:"نشط"
+};
+
+function displayValue(key,value){
+ if(value===null||value===undefined||value==="")return "—";
+ if(key==="status"||key==="payment_status")return statusHTML(value);
+ if(key.endsWith("_at"))return formatDate(value);
+ if(typeof value==="boolean")return value?"نعم":"لا";
+ if(typeof value==="object")return escapeHTML(JSON.stringify(value));
+ return escapeHTML(value);
+}
+
+function rowActions(row,type){
+ const id=escapeHTML(row.id||"");
+ if(type==="applications"){
+  if(row.status==="pending"||!row.status){
+   return `<button class="btn small" data-action="approve-application" data-id="${id}">اعتماد الطلب</button>`;
+  }
+  return "—";
+ }
+ if(type==="organizations"){
+  const buttons=[];
+  if(row.status!=="active")buttons.push(`<button class="btn small" data-action="approve-organization" data-id="${id}">اعتماد</button>`);
+  if(row.status!=="suspended")buttons.push(`<button class="btn danger small" data-action="suspend-organization" data-id="${id}">إيقاف</button>`);
+  return buttons.join(" ")||"—";
+ }
+ if(type==="subscriptions"){
+  return `<button class="btn small" data-action="activate-subscription" data-id="${id}">تفعيل اشتراك</button>`;
+ }
+ return "—";
+}
+
+function renderTable(rows,type,actions=true){
+ if(!rows||!rows.length)return '<div class="empty">لا توجد سجلات حالياً.</div>';
+
+ let preferred={
+  organizations:["name","legal_name","country","status","created_at"],
+  applications:["applicant_name","email","phone","organization_name","country","status","created_at"],
+  subscriptions:["plan_name","status","payment_status","starts_at","expires_at"],
+  groups:["name","legal_name","country","is_active","created_at"],
+  plans:["name_ar","code","price","billing_period","max_branches","max_users","is_active"],
+  activities:["name_ar","name_en","code","is_active"]
+ }[type]||[];
+
+ let cols=preferred.filter(k=>rows.some(r=>Object.prototype.hasOwnProperty.call(r,k)));
+ if(!cols.length)cols=Object.keys(rows[0]).filter(k=>typeof rows[0][k]!=="object").slice(0,6);
+
+ let html="<table><thead><tr>"+cols.map(k=>`<th>${escapeHTML(columnLabels[k]||k)}</th>`).join("");
+ if(actions&&["organizations","applications","subscriptions"].includes(type))html+="<th>الإجراءات</th>";
+ html+="</tr></thead><tbody>";
+
+ rows.forEach(row=>{
+  html+="<tr>"+cols.map(k=>`<td>${displayValue(k,row[k])}</td>`).join("");
+  if(actions&&["organizations","applications","subscriptions"].includes(type)){
+   html+=`<td>${rowActions(row,type)}</td>`;
+  }
+  html+="</tr>";
+ });
+ return html+"</tbody></table>";
+}
+
 function renderCurrentPage(){
- const titles={
+ const pages={
   overview:["لوحة المالك","مركز التحكم الرئيسي بمنصة ODAY ERP"],
-  organizations:["المؤسسات","عرض المؤسسات المسجلة في المنصة"],
-  applications:["طلبات الانضمام","عرض طلبات المؤسسات المقدمة"],
-  subscriptions:["الاشتراكات","عرض اشتراكات المؤسسات"],
-  groups:["مجموعات الشركات","عرض مجموعات الشركات"]
+  organizations:["المؤسسات","إدارة المؤسسات المسجلة في المنصة"],
+  applications:["طلبات الانضمام","مراجعة طلبات الانضمام واعتمادها"],
+  subscriptions:["الاشتراكات","متابعة وتفعيل اشتراكات المؤسسات"],
+  groups:["مجموعات الشركات","عرض مجموعات الشركات"],
+  plans:["الخطط والاشتراكات","الخطط المتاحة في قاعدة البيانات"],
+  activities:["الأنشطة التجارية","الأنشطة المعرفة في النظام"]
  };
- const [title,desc]=titles[activePage];
+ const [title,desc]=pages[activePage];
  $("pageTitle").textContent=title;
  $("pageDesc").textContent=desc;
  $("overviewPage").classList.toggle("hidden",activePage!=="overview");
  $("tablePage").classList.toggle("hidden",activePage==="overview");
 
  if(activePage!=="overview"){
-  const map={
+  const config={
    organizations:["المؤسسات","organizations"],
    applications:["طلبات الانضمام","applications"],
    subscriptions:["الاشتراكات","subscriptions"],
-   groups:["مجموعات الشركات","groups"]
+   groups:["مجموعات الشركات","groups"],
+   plans:["الخطط المتاحة","plans"],
+   activities:["الأنشطة التجارية","activities"]
   };
-  const [label,key]=map[activePage];
+  const [label,key]=config[activePage];
   $("tableTitle").textContent=label;
-  $("tableContent").innerHTML=renderGenericTable(dashboardData[key]||[]);
+  $("tableContent").innerHTML=renderTable(dashboardData[key],key,true);
+  $("tableSearch").value="";
+ }
+}
+
+async function runRPC(name,args,successMessage){
+ showNotice("dashboardNotice","جارٍ تنفيذ العملية...");
+ const {data,error}=await db.rpc(name,args);
+ if(error)throw new Error(error.message);
+ showNotice("dashboardNotice",successMessage||"تم تنفيذ العملية بنجاح.");
+ await refreshDashboard();
+ return data;
+}
+
+function findRecord(type,id){
+ const map={
+  organizations:"organizations",
+  applications:"applications",
+  subscriptions:"subscriptions"
+ };
+ return dashboardData[map[type]].find(x=>String(x.id)===String(id));
+}
+
+async function approveApplication(id){
+ const record=findRecord("applications",id);
+ if(!record)throw new Error("لم يتم العثور على طلب الانضمام.");
+
+ const pending=String(record.status||"pending").toLowerCase();
+ if(pending!=="pending")throw new Error("هذا الطلب ليس في حالة انتظار.");
+
+ const groupName=prompt("أدخل اسم مجموعة الشركات:");
+ if(groupName===null)return;
+ if(!groupName.trim())throw new Error("اسم المجموعة مطلوب.");
+
+ const branchName=prompt("أدخل اسم الفرع الرئيسي:");
+ if(branchName===null)return;
+ if(!branchName.trim())throw new Error("اسم الفرع مطلوب.");
+
+ const plans=dashboardData.plans.filter(p=>p.is_active);
+ if(!plans.length)throw new Error("لا توجد خطط اشتراك نشطة في قاعدة البيانات.");
+
+ const planList=plans.map(p=>`${p.code} — ${p.name_ar} — ${p.price}`).join("\n");
+ const planCode=prompt("أدخل رمز الخطة كما هو موضح:\n"+planList);
+ if(planCode===null)return;
+ if(!plans.some(p=>p.code===planCode.trim()))throw new Error("رمز الخطة غير موجود ضمن الخطط النشطة.");
+
+ await runRPC("oday_approve_application",{
+  p_application_id:id,
+  p_group_name:groupName.trim(),
+  p_branch_name:branchName.trim(),
+  p_plan_code:planCode.trim()
+ },"تم إرسال طلب الاعتماد بنجاح.");
+}
+
+async function approveOrganization(id){
+ if(!confirm("هل تريد اعتماد هذه المؤسسة؟"))return;
+ await runRPC("oday_approve_organization",{
+  p_organization_id:id
+ },"تم اعتماد المؤسسة بنجاح.");
+}
+
+async function suspendOrganization(id){
+ const reason=prompt("أدخل سبب إيقاف المؤسسة:");
+ if(reason===null)return;
+ if(!reason.trim())throw new Error("يجب إدخال سبب الإيقاف.");
+ if(!confirm("تأكيد إيقاف المؤسسة؟"))return;
+ await runRPC("oday_suspend_organization",{
+  p_organization_id:id,
+  p_reason:reason.trim()
+ },"تم إيقاف المؤسسة.");
+}
+
+async function activateSubscription(id){
+ const record=findRecord("subscriptions",id);
+ if(!record)throw new Error("لم يتم العثور على الاشتراك.");
+
+ const orgId=record.organization_id;
+ if(!orgId)throw new Error("لا يوجد رقم مؤسسة مرتبط بهذا الاشتراك.");
+
+ const plans=dashboardData.plans.filter(p=>p.is_active);
+ if(!plans.length)throw new Error("لا توجد خطط نشطة.");
+
+ const planList=plans.map(p=>`${p.code} — ${p.name_ar} — ID: ${p.id}`).join("\n");
+ const planCode=prompt("اختر رمز الخطة:\n"+planList);
+ if(planCode===null)return;
+
+ const plan=plans.find(p=>p.code===planCode.trim());
+ if(!plan)throw new Error("رمز الخطة غير صحيح.");
+
+ const start=prompt("تاريخ بداية الاشتراك بصيغة YYYY-MM-DD:",new Date().toISOString().slice(0,10));
+ if(start===null)return;
+ const startDate=new Date(start+"T00:00:00");
+ if(Number.isNaN(startDate.getTime()))throw new Error("تاريخ البداية غير صحيح.");
+
+ const end=prompt("تاريخ انتهاء الاشتراك بصيغة YYYY-MM-DD:");
+ if(end===null)return;
+ const endDate=new Date(end+"T23:59:59");
+ if(Number.isNaN(endDate.getTime())||endDate<=startDate)throw new Error("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");
+
+ if(!confirm("تأكيد تفعيل الاشتراك بهذه الخطة والتواريخ؟"))return;
+
+ await runRPC("oday_activate_subscription",{
+  p_organization_id:orgId,
+  p_plan_id:plan.id,
+  p_starts_at:startDate.toISOString(),
+  p_expires_at:endDate.toISOString()
+ },"تم تفعيل الاشتراك بنجاح.");
+}
+
+async function handleAction(action,id){
+ try{
+  if(action==="approve-application")await approveApplication(id);
+  else if(action==="approve-organization")await approveOrganization(id);
+  else if(action==="suspend-organization")await suspendOrganization(id);
+  else if(action==="activate-subscription")await activateSubscription(id);
+ }catch(error){
+  showNotice("dashboardNotice",error.message||"حدث خطأ أثناء تنفيذ العملية.","error");
  }
 }
 
@@ -386,9 +607,10 @@ $("loginForm").addEventListener("submit",async e=>{
  btn.disabled=true;
  btn.textContent="جارٍ تسجيل الدخول...";
  try{
-  const email=$("email").value.trim();
-  const password=$("password").value;
-  const {data,error}=await db.auth.signInWithPassword({email,password});
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
   if(error)throw error;
   if(!data.user)throw new Error("تعذر الحصول على بيانات الحساب.");
   await enterApp(data.user);
@@ -407,8 +629,7 @@ $("forgotForm").addEventListener("submit",async e=>{
  e.preventDefault();
  clearNotice("forgotNotice");
  try{
-  const email=$("forgotEmail").value.trim();
-  const {error}=await db.auth.resetPasswordForEmail(email,{
+  const {error}=await db.auth.resetPasswordForEmail($("forgotEmail").value.trim(),{
    redirectTo:window.location.origin+window.location.pathname
   });
   if(error)throw error;
@@ -422,19 +643,12 @@ $("resetForm").addEventListener("submit",async e=>{
  e.preventDefault();
  clearNotice("resetNotice");
  const password=$("newPassword").value;
- const confirm=$("confirmPassword").value;
- if(password.length<8){
-  showNotice("resetNotice","كلمة المرور يجب أن تكون 8 أحرف على الأقل.","error");
-  return;
- }
- if(password!==confirm){
-  showNotice("resetNotice","كلمتا المرور غير متطابقتين.","error");
-  return;
- }
+ const confirmPassword=$("confirmPassword").value;
+ if(password.length<8)return showNotice("resetNotice","كلمة المرور يجب أن تكون 8 أحرف على الأقل.","error");
+ if(password!==confirmPassword)return showNotice("resetNotice","كلمتا المرور غير متطابقتين.","error");
  try{
   const {error}=await db.auth.updateUser({password});
   if(error)throw error;
-  recoveryMode=false;
   showNotice("resetNotice","تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.","success");
   setTimeout(()=>showAuthView("loginView"),1800);
  }catch(error){
@@ -457,13 +671,36 @@ document.querySelectorAll(".nav").forEach(btn=>{
  });
 });
 
-db.auth.onAuthStateChange(async(event,session)=>{
+document.addEventListener("click",e=>{
+ const actionButton=e.target.closest("[data-action]");
+ if(actionButton){
+  handleAction(actionButton.dataset.action,actionButton.dataset.id);
+  return;
+ }
+ const goto=e.target.closest("[data-goto]");
+ if(goto){
+  activePage=goto.dataset.goto;
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===activePage));
+  renderCurrentPage();
+ }
+});
+
+$("tableSearch").addEventListener("input",()=>{
+ const q=$("tableSearch").value.trim().toLowerCase();
+ const key={
+  organizations:"organizations",applications:"applications",
+  subscriptions:"subscriptions",groups:"groups",plans:"plans",activities:"activities"
+ }[activePage];
+ const rows=dashboardData[key]||[];
+ const filtered=rows.filter(row=>Object.values(row).some(v=>String(v??"").toLowerCase().includes(q)));
+ $("tableContent").innerHTML=renderTable(filtered,key,true);
+});
+
+db.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY"){
-  recoveryMode=true;
   $("authScreen").classList.remove("hidden");
   $("appScreen").classList.add("hidden");
   showAuthView("resetView");
-  return;
  }
  if(event==="SIGNED_OUT"){
   currentUser=null;
@@ -479,11 +716,8 @@ db.auth.onAuthStateChange(async(event,session)=>{
   showAuth(error.message);
   return;
  }
- if(data.session?.user){
-  await enterApp(data.session.user);
- }else{
-  showAuth();
- }
+ if(data.session?.user)await enterApp(data.session.user);
+ else showAuth();
 })();
 </script>
 </body>
