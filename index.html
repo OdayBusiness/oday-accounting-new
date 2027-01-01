@@ -3,337 +3,488 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08111f">
-<title>ODAY ERP | تسجيل الدخول</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>ODAY ERP | منصة الإدارة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#08111f;
-  --panel:rgba(17,30,49,.91);
-  --green:#12b886;
-  --green2:#00e0a1;
-  --text:#f1f5f9;
-  --muted:#91a0b5;
-  --border:rgba(255,255,255,.09);
-}
+:root{--bg:#08111f;--panel:#111e31;--green:#12b886;--text:#f1f5f9;--muted:#91a0b5;--border:rgba(255,255,255,.09);--red:#fb7185}
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;padding:22px;
-  display:flex;align-items:center;justify-content:center;
-  font-family:'Cairo',sans-serif;color:var(--text);
-  background:
-    radial-gradient(ellipse at 15% 15%,rgba(18,184,134,.15),transparent 35%),
-    radial-gradient(ellipse at 90% 85%,rgba(16,92,130,.17),transparent 38%),
-    var(--bg);
-}
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;
-  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
-  background-size:42px 42px;
-}
-.layout{
-  position:relative;z-index:1;width:100%;max-width:1080px;
-  display:grid;grid-template-columns:1fr 1fr;gap:26px;
-}
-.brand-panel{
-  min-height:620px;padding:45px 40px;border:1px solid var(--border);
-  border-radius:27px;background:linear-gradient(145deg,rgba(20,43,63,.9),rgba(9,20,35,.92));
-  display:flex;flex-direction:column;justify-content:space-between;
-  position:relative;overflow:hidden;
-}
-.brand-panel:after{
-  content:"";position:absolute;width:330px;height:330px;border-radius:50%;
-  background:rgba(18,184,134,.13);filter:blur(75px);bottom:-140px;left:-120px;
-}
-.brand{display:flex;align-items:center;gap:13px}
-.logo{
-  width:54px;height:54px;border-radius:17px;display:grid;place-items:center;
-  font-size:27px;font-weight:900;color:#05271d;
-  background:linear-gradient(135deg,#34e5ad,#0eaa7c);
-  box-shadow:0 8px 30px rgba(18,184,134,.25);
-}
-.brand-name{font-size:25px;font-weight:900;direction:ltr}
-.brand-name span{color:var(--green2)}
-.brand-description{font-size:12px;color:var(--muted);margin-top:3px}
-.hero{position:relative;z-index:1}
-.hero-tag{
-  display:inline-block;padding:7px 14px;border-radius:30px;
-  border:1px solid rgba(18,184,134,.25);
-  background:rgba(18,184,134,.09);color:#66e7bd;font-size:12px;margin-bottom:22px;
-}
-.hero h1{font-size:40px;line-height:1.55;margin:0 0 12px;font-weight:900}
-.hero h1 span{color:var(--green2)}
-.hero p{color:#9cacc0;line-height:2.1;font-size:14px}
-.features{display:grid;gap:14px;margin-top:30px}
-.feature{display:flex;align-items:center;gap:12px;color:#c8d3df;font-size:13px}
-.feature-icon{
-  width:36px;height:36px;display:grid;place-items:center;
-  border-radius:11px;background:rgba(18,184,134,.11);color:#48dfae;
-}
-.footer{position:relative;z-index:1;color:#728399;font-size:11px}
-.auth-panel{
-  min-height:620px;padding:42px;border:1px solid var(--border);
-  border-radius:27px;background:var(--panel);backdrop-filter:blur(24px);
-  display:flex;align-items:center;box-shadow:0 25px 80px rgba(0,0,0,.25);
-}
-.auth-content{width:100%}
-.mobile-brand{display:none;justify-content:center;margin-bottom:30px}
-.view{display:none;animation:appear .3s ease}
-.view.active{display:block}
-@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.heading{margin-bottom:30px}
-.heading h2{font-size:27px;font-weight:900;margin:0 0 7px}
-.heading p{font-size:13px;color:var(--muted);line-height:2;margin:0}
-.field{margin-bottom:20px}
-.field label{display:block;font-size:13px;font-weight:700;margin-bottom:9px;color:#d7e1ec}
-.input-wrap{position:relative}
-input{
-  width:100%;height:53px;padding:0 15px;border-radius:13px;
-  border:1px solid rgba(255,255,255,.10);
-  background:rgba(5,15,28,.65);color:white;
-  font-family:inherit;font-size:13px;outline:none;transition:.2s;
-}
-.input-wrap input{padding-left:48px}
-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(18,184,134,.1)}
-input::placeholder{color:#617187}
-.input-icon{
-  position:absolute;left:15px;top:50%;transform:translateY(-50%);
-  color:#8293a9;cursor:pointer;user-select:none;
-}
-.options{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;margin:4px 0 25px;font-size:12px;
-}
-.remember{display:flex;align-items:center;gap:7px;color:#aab8c8}
-.remember input{width:15px;height:15px;accent-color:var(--green)}
-a{color:#45d9a8;text-decoration:none;cursor:pointer}
-a:hover{color:#8af2ce}
-.primary-btn{
-  width:100%;height:54px;border:0;border-radius:13px;
-  background:linear-gradient(110deg,#12b886,#08a878);
-  color:#04271d;font-family:inherit;font-size:15px;font-weight:900;
-  cursor:pointer;box-shadow:0 9px 25px rgba(18,184,134,.17);transition:.2s;
-}
-.primary-btn:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(18,184,134,.25)}
-.back-link{display:inline-block;margin-top:24px;color:#a7b6c7;font-size:12px}
-.notice{
-  display:none;padding:12px 14px;margin-bottom:18px;
-  border-radius:11px;font-size:12px;line-height:1.9;
-}
+body{margin:0;background:radial-gradient(ellipse at 10% 10%,#123a3a55,transparent 35%),var(--bg);color:var(--text);font-family:Cairo,sans-serif;min-height:100vh}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#authScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:460px;padding:35px;background:#111e31ed;border:1px solid var(--border);border-radius:25px;box-shadow:0 25px 80px #0006}
+.brand{font-size:27px;font-weight:900;direction:ltr;text-align:center;margin-bottom:8px}
+.brand span{color:#39dfad}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:30px}
+h2{font-size:23px;margin:0 0 8px}
+.desc{color:var(--muted);font-size:13px;margin:0 0 25px;line-height:2}
+.field{margin-bottom:18px}
+label{display:block;font-size:13px;margin-bottom:8px;font-weight:700}
+input{width:100%;height:51px;border-radius:12px;border:1px solid var(--border);background:#071321;color:white;padding:0 14px;outline:none}
+input:focus{border-color:var(--green)}
+.btn{border:0;border-radius:12px;padding:13px 18px;font-weight:800;background:linear-gradient(110deg,#12b886,#08a878);color:#05271d}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.full{width:100%;height:52px}
+.btn.secondary{background:#24364b;color:#e5edf5}
+.btn.danger{background:#482331;color:#ffb3c0}
+.link{color:#55ddb0;font-size:12px;cursor:pointer}
+.auth-links{display:flex;justify-content:space-between;margin-top:18px}
+.notice{display:none;padding:12px;border-radius:10px;margin:15px 0;font-size:12px;line-height:1.9}
 .notice.show{display:block}
-.notice.info{background:rgba(18,184,134,.1);color:#73e5bd;border:1px solid rgba(18,184,134,.22)}
-.notice.error{background:rgba(251,113,133,.09);color:#fda4af;border:1px solid rgba(251,113,133,.2)}
-.security{
-  display:flex;justify-content:center;align-items:center;gap:7px;
-  margin-top:35px;color:#71849a;font-size:11px;
-}
-@media(max-width:850px){
-  body{padding:15px}
-  .layout{max-width:510px;grid-template-columns:1fr}
-  .brand-panel{display:none}
-  .auth-panel{min-height:0;padding:35px 27px;border-radius:23px}
-  .mobile-brand{display:flex}
-}
-@media(max-width:420px){
-  body{padding:10px}
-  .auth-panel{padding:28px 20px}
-  .heading h2{font-size:24px}
+.notice.error{background:#fb71851b;color:#ff9eac;border:1px solid #fb718544}
+.notice.success{background:#12b8861b;color:#7be7c3;border:1px solid #12b88644}
+#appScreen{min-height:100vh}
+.topbar{height:75px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;background:#0c1929;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+.top-brand{font-size:22px;font-weight:900;direction:ltr}
+.top-brand span{color:#39dfad}
+.top-actions{display:flex;align-items:center;gap:12px}
+.user-email{font-size:12px;color:var(--muted);direction:ltr}
+.shell{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 75px)}
+.sidebar{background:#0c1929;border-left:1px solid var(--border);padding:22px 14px}
+.side-title{font-size:11px;color:#71849a;padding:10px 12px}
+.nav{width:100%;text-align:right;background:transparent;color:#aebdcd;border:0;padding:13px 14px;border-radius:11px;margin:3px 0;font-size:13px}
+.nav.active,.nav:hover{background:#12b8861c;color:#63e5bd}
+.main{padding:28px;min-width:0}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.page-head h1{font-size:25px;margin:0 0 5px}
+.page-head p{font-size:12px;color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.stat{padding:20px;background:linear-gradient(145deg,#15283b,#101d30);border:1px solid var(--border);border-radius:16px}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:27px;font-weight:900;margin-top:8px}
+.stat-icon{float:left;color:#4de0b1;font-size:19px}
+.panel{background:#111e31d9;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px}
+.panel-head h3{font-size:15px;margin:0}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:550px;font-size:12px}
+th,td{text-align:right;padding:13px 11px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:#8fa2b8;font-weight:700}
+td{color:#dce5ee}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.status{padding:4px 9px;border-radius:20px;background:#12b8861a;color:#69dfb8;font-size:11px}
+.status.pending{background:#fbbf241a;color:#facc70}
+.status.suspended,.status.closed{background:#fb71851a;color:#ff9aaa}
+.error-text{color:#ff9aaa;font-size:12px;line-height:2}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.info-box{padding:14px;border-radius:12px;background:#081625;border:1px solid var(--border);overflow-wrap:anywhere}
+.info-box small{display:block;color:var(--muted);margin-bottom:5px}
+.info-box strong{font-size:13px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ .shell{grid-template-columns:1fr}
+ .sidebar{display:flex;overflow:auto;padding:8px;border-left:0;border-bottom:1px solid var(--border);gap:5px}
+ .side-title{display:none}
+ .nav{white-space:nowrap;width:auto;margin:0;padding:10px}
+ .main{padding:17px}
+ .topbar{padding:0 14px}
+ .user-email{display:none}
+ .page-head h1{font-size:21px}
+ .auth-card{padding:27px 20px}
+ .info-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
-<main class="layout">
 
-  <section class="brand-panel">
-    <div class="brand">
-      <div class="logo">O</div>
-      <div>
-        <div class="brand-name">ODAY <span>ERP</span></div>
-        <div class="brand-description">نظام إدارة موارد المؤسسات المتكامل</div>
-      </div>
+<section id="authScreen">
+ <div class="auth-card">
+  <div class="brand">ODAY <span>ERP</span></div>
+  <div class="sub">منصة إدارة موارد المؤسسات</div>
+
+  <div id="loginView">
+   <h2>مرحباً بعودتك 👋</h2>
+   <p class="desc">سجّل الدخول إلى حساب مالك المنصة.</p>
+   <div id="loginNotice" class="notice"></div>
+   <form id="loginForm">
+    <div class="field">
+     <label>البريد الإلكتروني</label>
+     <input id="email" type="email" autocomplete="username" required placeholder="name@example.com">
     </div>
-
-    <div class="hero">
-      <div class="hero-tag">✦ منصة أعمال متكاملة</div>
-      <h1>إدارتك الكاملة<br>تبدأ من <span>مكان واحد</span></h1>
-      <p>
-        منصة موحدة لإدارة أعمالك وعملياتك المالية والتشغيلية،
-        ومتابعة مؤسستك من أي مكان وفي أي وقت.
-      </p>
-      <div class="features">
-        <div class="feature"><div class="feature-icon">▦</div>إدارة الحسابات والعمليات المالية</div>
-        <div class="feature"><div class="feature-icon">◈</div>المخزون والمبيعات والمشتريات</div>
-        <div class="feature"><div class="feature-icon">⌘</div>إدارة الشركات والفروع والصلاحيات</div>
-        <div class="feature"><div class="feature-icon">▤</div>تقارير وتحليلات ومؤشرات متقدمة</div>
-      </div>
+    <div class="field">
+     <label>كلمة المرور</label>
+     <input id="password" type="password" autocomplete="current-password" required placeholder="كلمة المرور">
     </div>
+    <button class="btn full" id="loginBtn" type="submit">تسجيل الدخول ←</button>
+   </form>
+   <div class="auth-links">
+    <span class="link" id="forgotLink">نسيت كلمة المرور؟</span>
+   </div>
+  </div>
 
-    <div class="footer">© 2026 ODAY ERP — جميع الحقوق محفوظة</div>
-  </section>
-
-  <section class="auth-panel">
-    <div class="auth-content">
-
-      <div class="mobile-brand">
-        <div class="brand">
-          <div class="logo">O</div>
-          <div>
-            <div class="brand-name">ODAY <span>ERP</span></div>
-            <div class="brand-description">نظام إدارة موارد المؤسسات</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- تسجيل الدخول -->
-      <section class="view active" id="loginView">
-        <div class="heading">
-          <h2>مرحباً بعودتك 👋</h2>
-          <p>سجّل الدخول إلى حسابك للمتابعة إلى نظام ODAY ERP.</p>
-        </div>
-
-        <div class="notice" id="loginNotice"></div>
-
-        <form id="loginForm">
-          <div class="field">
-            <label for="loginEmail">البريد الإلكتروني</label>
-            <div class="input-wrap">
-              <input id="loginEmail" type="email" placeholder="name@example.com" autocomplete="username" required>
-              <span class="input-icon">✉</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="loginPassword">كلمة المرور</label>
-            <div class="input-wrap">
-              <input id="loginPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" required>
-              <span class="input-icon" onclick="togglePassword('loginPassword',this)">◉</span>
-            </div>
-          </div>
-
-          <div class="options">
-            <label class="remember">
-              <input type="checkbox" id="rememberMe"> تذكرني
-            </label>
-            <a onclick="showView('forgotView')">نسيت كلمة المرور؟</a>
-          </div>
-
-          <button class="primary-btn" type="submit">تسجيل الدخول ←</button>
-        </form>
-      </section>
-
-      <!-- استعادة كلمة المرور -->
-      <section class="view" id="forgotView">
-        <div class="heading">
-          <h2>استعادة كلمة المرور</h2>
-          <p>أدخل بريدك الإلكتروني لاستلام رابط إعادة تعيين كلمة المرور.</p>
-        </div>
-
-        <div class="notice" id="forgotNotice"></div>
-
-        <form id="forgotForm">
-          <div class="field">
-            <label for="forgotEmail">البريد الإلكتروني</label>
-            <input id="forgotEmail" type="email" placeholder="name@example.com" autocomplete="email" required>
-          </div>
-          <button class="primary-btn" type="submit">إرسال رابط الاستعادة</button>
-        </form>
-
-        <a class="back-link" onclick="showView('loginView')">→ العودة إلى تسجيل الدخول</a>
-      </section>
-
-      <!-- تعيين كلمة مرور جديدة -->
-      <section class="view" id="resetView">
-        <div class="heading">
-          <h2>تعيين كلمة مرور جديدة</h2>
-          <p>أدخل كلمة المرور الجديدة لحسابك وأكدها.</p>
-        </div>
-
-        <div class="notice" id="resetNotice"></div>
-
-        <form id="resetForm">
-          <div class="field">
-            <label for="newPassword">كلمة المرور الجديدة</label>
-            <input id="newPassword" type="password" placeholder="كلمة المرور الجديدة" minlength="8" required>
-          </div>
-          <div class="field">
-            <label for="confirmNewPassword">تأكيد كلمة المرور</label>
-            <input id="confirmNewPassword" type="password" placeholder="أعد كتابة كلمة المرور" required>
-          </div>
-          <button class="primary-btn" type="submit">حفظ كلمة المرور الجديدة</button>
-        </form>
-      </section>
-
-      <div class="security">
-        <span>◈</span>
-        <span>ODAY ERP — بوابة الدخول إلى النظام</span>
-      </div>
-
+  <div id="forgotView" class="hidden">
+   <h2>استعادة كلمة المرور</h2>
+   <p class="desc">أدخل بريدك الإلكتروني لإرسال رابط الاستعادة.</p>
+   <div id="forgotNotice" class="notice"></div>
+   <form id="forgotForm">
+    <div class="field">
+     <label>البريد الإلكتروني</label>
+     <input id="forgotEmail" type="email" required placeholder="name@example.com">
     </div>
-  </section>
-</main>
+    <button class="btn full" type="submit">إرسال رابط الاستعادة</button>
+   </form>
+   <div class="auth-links"><span class="link" id="backLogin">العودة للدخول</span></div>
+  </div>
+
+  <div id="resetView" class="hidden">
+   <h2>كلمة مرور جديدة</h2>
+   <p class="desc">أدخل كلمة المرور الجديدة لحسابك.</p>
+   <div id="resetNotice" class="notice"></div>
+   <form id="resetForm">
+    <div class="field">
+     <label>كلمة المرور الجديدة</label>
+     <input id="newPassword" type="password" minlength="8" required>
+    </div>
+    <div class="field">
+     <label>تأكيد كلمة المرور</label>
+     <input id="confirmPassword" type="password" minlength="8" required>
+    </div>
+    <button class="btn full" type="submit">حفظ كلمة المرور</button>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section id="appScreen" class="hidden">
+ <header class="topbar">
+  <div class="top-brand">ODAY <span>ERP</span></div>
+  <div class="top-actions">
+   <span class="user-email" id="currentEmail"></span>
+   <button class="btn secondary" id="refreshBtn">تحديث البيانات</button>
+   <button class="btn danger" id="logoutBtn">خروج</button>
+  </div>
+ </header>
+
+ <div class="shell">
+  <aside class="sidebar">
+   <div class="side-title">إدارة المنصة</div>
+   <button class="nav active" data-page="overview">▦ نظرة عامة</button>
+   <button class="nav" data-page="organizations">▣ المؤسسات</button>
+   <button class="nav" data-page="applications">✉ طلبات الانضمام</button>
+   <button class="nav" data-page="subscriptions">◈ الاشتراكات</button>
+   <button class="nav" data-page="groups">⌘ مجموعات الشركات</button>
+  </aside>
+
+  <main class="main">
+   <div class="page-head">
+    <div>
+     <h1 id="pageTitle">لوحة المالك</h1>
+     <p id="pageDesc">مركز التحكم الرئيسي بمنصة ODAY ERP</p>
+    </div>
+   </div>
+
+   <div id="dashboardNotice" class="notice"></div>
+
+   <section id="overviewPage">
+    <div class="stats">
+     <div class="stat"><span class="stat-icon">▣</span><div class="stat-label">المؤسسات</div><div class="stat-value" id="orgCount">—</div></div>
+     <div class="stat"><span class="stat-icon">✉</span><div class="stat-label">طلبات الانضمام</div><div class="stat-value" id="appCount">—</div></div>
+     <div class="stat"><span class="stat-icon">◈</span><div class="stat-label">الاشتراكات</div><div class="stat-value" id="subCount">—</div></div>
+     <div class="stat"><span class="stat-icon">⌘</span><div class="stat-label">مجموعات الشركات</div><div class="stat-value" id="groupCount">—</div></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>آخر المؤسسات المسجلة</h3></div>
+     <div id="recentOrganizations" class="table-wrap"><div class="empty">جارٍ تحميل البيانات...</div></div>
+    </div>
+    <div class="panel">
+     <div class="panel-head"><h3>حالة الاتصال</h3></div>
+     <div class="info-grid">
+      <div class="info-box"><small>المصادقة</small><strong id="authState">متصل</strong></div>
+      <div class="info-box"><small>صلاحية مالك المنصة</small><strong id="adminState">تم التحقق</strong></div>
+      <div class="info-box"><small>قاعدة البيانات</small><strong id="dbState">جارٍ الفحص</strong></div>
+      <div class="info-box"><small>الحساب الحالي</small><strong id="accountState">—</strong></div>
+     </div>
+    </div>
+   </section>
+
+   <section id="tablePage" class="hidden">
+    <div class="panel">
+     <div class="panel-head"><h3 id="tableTitle">البيانات</h3></div>
+     <div id="tableContent" class="table-wrap"></div>
+    </div>
+   </section>
+  </main>
+ </div>
+</section>
 
 <script>
-const viewIds = ['loginView','forgotView','resetView'];
+const SUPABASE_URL = "https://aibybjmsrfxkuncrappo.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_t-CRsg0cSlNh_C88a6ZndQ_C1zCg8Ft";
 
-function showView(id){
-  viewIds.forEach(view=>{
-    document.getElementById(view).classList.toggle('active',view===id);
-  });
-  document.querySelectorAll('.notice').forEach(box=>{
-    box.className='notice';
-    box.textContent='';
-  });
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function togglePassword(id,icon){
-  const field=document.getElementById(id);
-  field.type=field.type==='password'?'text':'password';
-  icon.textContent=field.type==='password'?'◉':'◎';
-}
-
-function notice(id,message,type='info'){
-  const box=document.getElementById(id);
-  box.textContent=message;
-  box.className='notice show '+type;
-}
-
-/* سيتم استبدال هذه الإجراءات بعمليات Supabase الحقيقية في مرحلة الربط. */
-
-document.getElementById('loginForm').addEventListener('submit',function(e){
-  e.preventDefault();
-  notice('loginNotice','واجهة الدخول جاهزة. لم يتم تفعيل المصادقة بعد؛ سيتم ربطها بـ Supabase.','info');
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{
+ auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
 });
 
-document.getElementById('forgotForm').addEventListener('submit',function(e){
-  e.preventDefault();
-  notice('forgotNotice','واجهة الاستعادة جاهزة. سيتم إرسال رابط الاستعادة عبر Supabase بعد الربط.','info');
-});
+let currentUser=null;
+let dashboardData={};
+let activePage="overview";
+let recoveryMode=false;
 
-document.getElementById('resetForm').addEventListener('submit',function(e){
-  e.preventDefault();
+const $=id=>document.getElementById(id);
 
-  const password=document.getElementById('newPassword').value;
-  const confirm=document.getElementById('confirmNewPassword').value;
+function escapeHTML(value){
+ return String(value??"—").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
 
-  if(password.length<8){
-    notice('resetNotice','كلمة المرور يجب أن تكون 8 أحرف على الأقل.','error');
-    return;
+function showNotice(id,message,type="success"){
+ const el=$(id);
+ el.textContent=message;
+ el.className="notice show "+type;
+}
+function clearNotice(id){
+ const el=$(id);
+ el.textContent="";
+ el.className="notice";
+}
+function showAuthView(view){
+ ["loginView","forgotView","resetView"].forEach(id=>$(id).classList.toggle("hidden",id!==view));
+ ["loginNotice","forgotNotice","resetNotice"].forEach(clearNotice);
+}
+function showAuth(message,type="error"){
+ $("appScreen").classList.add("hidden");
+ $("authScreen").classList.remove("hidden");
+ showAuthView("loginView");
+ if(message)showNotice("loginNotice",message,type);
+}
+function showApp(){
+ $("authScreen").classList.add("hidden");
+ $("appScreen").classList.remove("hidden");
+ $("currentEmail").textContent=currentUser?.email||"";
+ $("accountState").textContent=currentUser?.email||"—";
+}
+function statusHTML(value){
+ const v=String(value??"");
+ let cls="";
+ if(["pending","invited"].includes(v))cls="pending";
+ if(["suspended","closed","rejected"].includes(v))cls="suspended";
+ return `<span class="status ${cls}">${escapeHTML(v||"غير محدد")}</span>`;
+}
+
+async function verifyPlatformAdmin(user){
+ const {data,error}=await db.from("platform_admins")
+  .select("user_id,email")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error)throw new Error("تعذر التحقق من صلاحية مالك المنصة: "+error.message);
+ if(!data)throw new Error("هذا الحساب غير مسجل كمالك للمنصة.");
+ return true;
+}
+
+async function loadTable(table){
+ const {data,error}=await db.from(table).select("*").limit(100);
+ if(error)throw new Error("تعذر قراءة "+table+": "+error.message);
+ return data||[];
+}
+
+function countText(data){
+ return Array.isArray(data)?data.length:0;
+}
+
+function renderGenericTable(rows){
+ if(!rows||!rows.length)return '<div class="empty">لا توجد سجلات حالياً.</div>';
+ const preferred=["name","legal_name","organization_name","email","status","country","currency","created_at","plan_id","payment_status"];
+ const keys=preferred.filter(k=>rows.some(r=>r&&Object.prototype.hasOwnProperty.call(r,k)));
+ const cols=keys.length?keys:Object.keys(rows[0]||{}).filter(k=>typeof rows[0][k]!=="object").slice(0,6);
+ if(!cols.length)return '<div class="empty">لا توجد بيانات قابلة للعرض.</div>';
+ let html="<table><thead><tr>"+cols.map(k=>`<th>${escapeHTML(k)}</th>`).join("")+"</tr></thead><tbody>";
+ rows.forEach(row=>{
+  html+="<tr>"+cols.map(k=>{
+   const value=row[k];
+   const output=k==="status"||k==="payment_status"?statusHTML(value):escapeHTML(value);
+   return `<td>${output}</td>`;
+  }).join("")+"</tr>";
+ });
+ return html+"</tbody></table>";
+}
+
+async function refreshDashboard(){
+ showNotice("dashboardNotice","جارٍ تحميل بيانات المنصة...","success");
+ $("dbState").textContent="جارٍ الاتصال...";
+ const tables=["organizations","organization_applications","subscriptions","company_groups"];
+ const results=await Promise.allSettled(tables.map(loadTable));
+ const names=["organizations","applications","subscriptions","groups"];
+ const errors=[];
+
+ results.forEach((result,i)=>{
+  if(result.status==="fulfilled"){
+   dashboardData[names[i]]=result.value;
+  }else{
+   dashboardData[names[i]]=[];
+   errors.push(result.reason.message);
   }
+ });
 
-  if(password!==confirm){
-    notice('resetNotice','كلمتا المرور غير متطابقتين.','error');
-    return;
-  }
+ $("orgCount").textContent=countText(dashboardData.organizations);
+ $("appCount").textContent=countText(dashboardData.applications);
+ $("subCount").textContent=countText(dashboardData.subscriptions);
+ $("groupCount").textContent=countText(dashboardData.groups);
 
-  notice('resetNotice','واجهة تعيين كلمة المرور جاهزة. سيتم تفعيل حفظها عبر Supabase بعد الربط.','info');
+ $("recentOrganizations").innerHTML=renderGenericTable((dashboardData.organizations||[]).slice(0,8));
+ $("dbState").textContent=errors.length?"بعض الجداول غير متاحة":"تم الاتصال";
+ $("adminState").textContent="تم التحقق";
+ $("authState").textContent="متصل";
+
+ if(errors.length){
+  showNotice("dashboardNotice",errors.join(" | "),"error");
+ }else{
+  clearNotice("dashboardNotice");
+ }
+ renderCurrentPage();
+}
+
+function renderCurrentPage(){
+ const titles={
+  overview:["لوحة المالك","مركز التحكم الرئيسي بمنصة ODAY ERP"],
+  organizations:["المؤسسات","عرض المؤسسات المسجلة في المنصة"],
+  applications:["طلبات الانضمام","عرض طلبات المؤسسات المقدمة"],
+  subscriptions:["الاشتراكات","عرض اشتراكات المؤسسات"],
+  groups:["مجموعات الشركات","عرض مجموعات الشركات"]
+ };
+ const [title,desc]=titles[activePage];
+ $("pageTitle").textContent=title;
+ $("pageDesc").textContent=desc;
+ $("overviewPage").classList.toggle("hidden",activePage!=="overview");
+ $("tablePage").classList.toggle("hidden",activePage==="overview");
+
+ if(activePage!=="overview"){
+  const map={
+   organizations:["المؤسسات","organizations"],
+   applications:["طلبات الانضمام","applications"],
+   subscriptions:["الاشتراكات","subscriptions"],
+   groups:["مجموعات الشركات","groups"]
+  };
+  const [label,key]=map[activePage];
+  $("tableTitle").textContent=label;
+  $("tableContent").innerHTML=renderGenericTable(dashboardData[key]||[]);
+ }
+}
+
+async function enterApp(user){
+ currentUser=user;
+ try{
+  await verifyPlatformAdmin(user);
+  showApp();
+  await refreshDashboard();
+ }catch(error){
+  await db.auth.signOut();
+  currentUser=null;
+  showAuth(error.message,"error");
+ }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearNotice("loginNotice");
+ const btn=$("loginBtn");
+ btn.disabled=true;
+ btn.textContent="جارٍ تسجيل الدخول...";
+ try{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data.user)throw new Error("تعذر الحصول على بيانات الحساب.");
+  await enterApp(data.user);
+ }catch(error){
+  showNotice("loginNotice",error.message||"تعذر تسجيل الدخول","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="تسجيل الدخول ←";
+ }
 });
+
+$("forgotLink").onclick=()=>showAuthView("forgotView");
+$("backLogin").onclick=()=>showAuthView("loginView");
+
+$("forgotForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearNotice("forgotNotice");
+ try{
+  const email=$("forgotEmail").value.trim();
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:window.location.origin+window.location.pathname
+  });
+  if(error)throw error;
+  showNotice("forgotNotice","تم إرسال رابط الاستعادة إلى بريدك الإلكتروني إذا كان الحساب مسجلاً.","success");
+ }catch(error){
+  showNotice("forgotNotice",error.message,"error");
+ }
+});
+
+$("resetForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ clearNotice("resetNotice");
+ const password=$("newPassword").value;
+ const confirm=$("confirmPassword").value;
+ if(password.length<8){
+  showNotice("resetNotice","كلمة المرور يجب أن تكون 8 أحرف على الأقل.","error");
+  return;
+ }
+ if(password!==confirm){
+  showNotice("resetNotice","كلمتا المرور غير متطابقتين.","error");
+  return;
+ }
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  recoveryMode=false;
+  showNotice("resetNotice","تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول.","success");
+  setTimeout(()=>showAuthView("loginView"),1800);
+ }catch(error){
+  showNotice("resetNotice",error.message,"error");
+ }
+});
+
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();
+ currentUser=null;
+ showAuth();
+};
+$("refreshBtn").onclick=refreshDashboard;
+
+document.querySelectorAll(".nav").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  activePage=btn.dataset.page;
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n===btn));
+  renderCurrentPage();
+ });
+});
+
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  recoveryMode=true;
+  $("authScreen").classList.remove("hidden");
+  $("appScreen").classList.add("hidden");
+  showAuthView("resetView");
+  return;
+ }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  $("appScreen").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  showAuthView("loginView");
+ }
+});
+
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error){
+  showAuth(error.message);
+  return;
+ }
+ if(data.session?.user){
+  await enterApp(data.session.user);
+ }else{
+  showAuth();
+ }
+})();
 </script>
 </body>
 </html>
-
