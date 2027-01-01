@@ -268,7 +268,7 @@ function statusHTML(value){
 
 async function verifyPlatformAdmin(user){
  const {data,error}=await db.from("platform_admins")
-  .select("user_id,email")
+  .select("user_id")
   .eq("user_id",user.id)
   .maybeSingle();
 
