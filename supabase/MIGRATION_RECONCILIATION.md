@@ -5,9 +5,9 @@ Generated: 2027-01-02
 ## Current reconciliation result
 
 - Supabase project: `oday-erp-main` (`aibybjmsrfxkuncrappo`).
-- Repository migration files: **161**.
-- Applied Supabase migration history entries: **157**.
-- Applied migration names with an exact repository filename: **150** (including repeated source filenames where applicable).
+- Repository migration files: **162**.
+- Applied Supabase migration history entries: **158**.
+- Applied migration names with an exact repository filename: **151** (including repeated source filenames where applicable).
 - Applied database migrations represented by an alternate source filename: **6**.
 - Applied database migrations without a matching source file: **1**.
 - The 8 reconciliation migrations added during this pass were applied successfully through Supabase migration tracking; no old migration was replayed just to force a version match.
@@ -173,6 +173,7 @@ Generated: 2027-01-02
 | 20270102134313 | `enforce_selected_activity_on_all_posting_rpcs` | `20270102135000_enforce_selected_activity_on_all_posting_rpcs.sql` |
 | 20270102135744 | `ensure_main_branch_for_added_activity` | `20270102150000_ensure_main_branch_for_added_activity.sql` |
 | 20270102140006 | `enforce_cash_transaction_account_branch_match` | `20270102151000_enforce_cash_transaction_account_branch_match.sql` |
+| 20270102140429 | `enforce_opening_balance_line_branch_references` | `20270102152000_enforce_opening_balance_line_branch_references.sql` |
 
 ## Repository files whose names differ from the applied migration name
 
@@ -233,6 +234,7 @@ The following source migrations were applied through the Supabase migration API 
 - `preserve_main_branch_per_activity`
 - `ensure_main_branch_for_added_activity`
 - `enforce_cash_transaction_account_branch_match`
+- `enforce_opening_balance_line_branch_references`
 
 The public organization-application RPC had no frontend caller and was already non-executable by `anon` and `authenticated`; the recorded migration keeps those direct grants revoked.
 
