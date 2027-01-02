@@ -57,7 +57,7 @@ async function openInvoiceForm(kind){
  ]);
  results.forEach(x=>{if(x.error)throw x.error;});
  const parties=(results[0].data||[]).filter(p=>sales?["customer","both"].includes(p.party_type):["supplier","both"].includes(p.party_type));
- const products=results[1].data||[],warehouses=results[2].data||[],cash=results[3].data||[],taxes=results[4].data||[],rates=results[5].data||[];
+ const products=results[1].data||[],allowedProducts=sales?products:products.filter(p=>p.product_type!=="service"),warehouses=results[2].data||[],cash=results[3].data||[],taxes=results[4].data||[],rates=results[5].data||[];
  if(!sales&&!parties.length)throw new Error("أضف مورداً قبل إنشاء فاتورة مشتريات.");
  if(!products.length)throw new Error("أضف الأصناف أولاً قبل إنشاء الفاتورة.");
  const currencyMap={};currencyMap[currentOrg.currency_code]=1;(rates||[]).forEach(r=>currencyMap[r.currency_code]=Number(r.rate_to_base));
@@ -66,7 +66,7 @@ async function openInvoiceForm(kind){
  const warehouseOptions='<option value="">اختر المستودع</option>'+warehouses.map(w=>'<option value="'+w.id+'">'+esc(w.name)+'</option>').join("");
  const cashOptions='<option value="">اختر الصندوق أو البنك</option>'+cash.map(c=>'<option value="'+c.id+'">'+esc(c.name)+" ("+esc(c.account_kind)+')</option>').join("");
  const taxOptions='<option value="">بدون ضريبة</option>'+taxes.map(t=>'<option value="'+t.id+'" data-rate="'+Number(t.rate)+'">'+esc(t.name_ar||t.code)+" ("+Number(t.rate)+'%)</option>').join("");
- const productOptions='<option value="">اختر الصنف</option>'+products.map(p=>'<option value="'+p.id+'" data-kind="'+p.product_type+'" data-price="'+Number(sales?p.sale_price:p.cost_price)+'">'+esc(p.name)+'</option>').join("");
+ const productOptions='<option value="">اختر الصنف</option>'+allowedProducts.map(p=>'<option value="'+p.id+'" data-kind="'+p.product_type+'" data-price="'+Number(sales?p.sale_price:p.cost_price)+'">'+esc(p.name)+'</option>').join("");
  $("modalTitle").textContent=numberLabel;
  $("modalFields").innerHTML=
  '<div class="form-grid">'+
@@ -105,6 +105,16 @@ async function openInvoiceForm(kind){
  $("invTerms").onchange=function(){$("invCash").disabled=this.value==="credit";if(this.value==="credit")$("invCash").value="";};
  $("invCurrency").onchange=function(){const o=this.selectedOptions[0];$("invRate").value=o.dataset.rate||1;};
  $("invCurrency").dispatchEvent(new Event("change"));
+ async function refreshInvoiceRates(dateValue){
+  const previous=$("invCurrency").value;
+  const rr=await db.from("organization_currency_rates").select("currency_code,rate_to_base").eq("organization_id",currentOrg.id).eq("rate_date",dateValue);
+  if(rr.error)throw rr.error;
+  const map={};map[currentOrg.currency_code]=1;(rr.data||[]).forEach(x=>map[x.currency_code]=Number(x.rate_to_base));
+  $("invCurrency").innerHTML=Object.keys(map).map(c=>'<option value="'+esc(c)+'" data-rate="'+map[c]+'">'+esc(c)+'</option>').join("");
+  $("invCurrency").value=map[previous]!==undefined?previous:currentOrg.currency_code;
+  $("invCurrency").dispatchEvent(new Event("change"));
+ }
+ $("invDate").onchange=()=>refreshInvoiceRates($("invDate").value).catch(e=>{$("modalNotice").textContent=e.message;$("modalNotice").className="notice show error";});
  $("modalForm").onsubmit=async function(e){
   e.preventDefault();$("modalSubmit").disabled=true;
   try{
@@ -126,7 +136,6 @@ async function openInvoiceForm(kind){
    if(!lines.length)throw new Error("أضف بنداً واحداً على الأقل.");
    const total=Number((subtotal-discount+taxTotal).toFixed(6));
    const header={organization_id:currentOrg.id,branch_id:$("invBranch").value||null,[dateField]:$("invDate").value,[sales?"customer_id":"supplier_id"]:party||null,status:"draft",payment_terms:terms,currency_code:currency,exchange_rate:rate,subtotal:Number(subtotal.toFixed(6)),discount_total:Number(discount.toFixed(6)),tax_total:Number(taxTotal.toFixed(6)),grand_total:total,notes:$("invNotes").value||null,cash_account_id:terms==="cash"?cashId:null};
-   if(!sales)header.supplier_reference=$("invSupplierRef").value||null;
    const table=sales?"sales_invoices":"purchase_bills";
    const created=await db.from(table).insert(header).select("id").single();if(created.error)throw created.error;
    const lineTable=sales?"sales_invoice_lines":"purchase_bill_lines";
