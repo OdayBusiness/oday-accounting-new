@@ -7,7 +7,7 @@ Generated: 2027-01-02
 - Supabase project: `oday-erp-main` (`aibybjmsrfxkuncrappo`).
 - Repository migration files: **159**.
 - Applied Supabase migration history entries: **155**.
-- Applied migration names with an exact repository filename: **144** (including repeated source filenames where applicable).
+- Applied migration names with an exact repository filename: **148** (including repeated source filenames where applicable).
 - Applied database migrations represented by an alternate source filename: **6**.
 - Applied database migrations without a matching source file: **1**.
 - The 8 reconciliation migrations added during this pass were applied successfully through Supabase migration tracking; no old migration was replayed just to force a version match.
