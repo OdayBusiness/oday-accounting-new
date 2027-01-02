@@ -816,7 +816,8 @@ $("tableSearch").addEventListener("input",()=>{
  const q=$("tableSearch").value.trim().toLowerCase();
  const key={
   organizations:"organizations",applications:"applications",
-  subscriptions:"subscriptions",groups:"groups",plans:"plans",activities:"activities"
+  subscriptions:"subscriptions",groups:"groups",plans:"plans",activities:"activities",
+  activityRequests:"activityRequests",activityAdditionRequests:"activityAdditionRequests"
  }[activePage];
  const rows=dashboardData[key]||[];
  const filtered=rows.filter(row=>Object.values(row).some(v=>String(v??"").toLowerCase().includes(q)));
