@@ -279,7 +279,6 @@ begin
     order by rl.line_number
   loop
     v_count:=v_count+1;
-    if v_line.product_id<>v_line.product_id or v_line.product_id is null then raise exception 'Invalid returned product'; end if;
     if v_line.product_id is distinct from (select product_id from public.sales_invoice_lines where id=v_line.original_invoice_line_id) then raise exception 'Returned product does not match original invoice line'; end if;
     if v_line.warehouse_id is distinct from v_line.original_warehouse_id then raise exception 'Returned warehouse must match the original invoice line'; end if;
     if v_line.unit_price<>v_line.original_unit_price or v_line.tax_rate<>v_line.original_tax_rate
@@ -326,13 +325,6 @@ begin
       values(v_return.organization_id,v_return.branch_id,v_line.warehouse_id,v_line.product_id,
         v_return.return_date::timestamptz,'sales_return',v_line.quantity,0,v_unit_cost,
         'sales_return',v_return.id,auth.uid());
-      if v_cost>0 then
-        insert into public.journal_lines(organization_id,journal_entry_id,line_number,account_id,description,debit,credit)
-        values(v_return.organization_id,coalesce(v_entry_id,'00000000-0000-0000-0000-000000000000'::uuid),v_line_no,
-          coalesce(v_line.inventory_account_id,(select id from public.chart_of_accounts where organization_id=v_return.organization_id and account_code='1300' and is_active and not is_group)),
-          'Inventory restored from sales return',v_cost,0);
-        v_line_no:=v_line_no+1;
-      end if;
     end if;
   end loop;
 
