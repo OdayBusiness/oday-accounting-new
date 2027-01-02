@@ -284,10 +284,10 @@ begin
       raise exception 'Return price, discount, and tax must follow the original invoice line';
     end if;
     if v_line.quantity<=0 then raise exception 'Return quantity must be positive'; end if;
-    if v_line.quantity + coalesce((select sum(x.quantity) from public.sales_return_lines x
+    if coalesce((select sum(x.quantity) from public.sales_return_lines x
       join public.sales_returns h on h.id=x.sales_return_id and h.organization_id=x.organization_id
       where x.organization_id=v_return.organization_id and x.original_invoice_line_id=v_line.original_invoice_line_id
-        and h.status='posted' and h.id<>v_return.id),0) > v_line.original_quantity then
+        and (h.status='posted' or h.id=v_return.id)),0) > v_line.original_quantity then
       raise exception 'Returned quantity exceeds the quantity sold on the original invoice';
     end if;
 
@@ -495,10 +495,10 @@ begin
       or abs(v_line.discount-round(v_line.quantity*v_line.original_discount/v_line.original_quantity,6))>0.00001 then
       raise exception 'Return cost, discount, and tax must follow the original purchase line';
     end if;
-    if v_line.quantity + coalesce((select sum(x.quantity) from public.purchase_return_lines x
+    if coalesce((select sum(x.quantity) from public.purchase_return_lines x
       join public.purchase_returns h on h.id=x.purchase_return_id and h.organization_id=x.organization_id
       where x.organization_id=v_return.organization_id and x.original_bill_line_id=v_line.original_bill_line_id
-        and h.status='posted' and h.id<>v_return.id),0) > v_line.original_quantity then
+        and (h.status='posted' or h.id=v_return.id)),0) > v_line.original_quantity then
       raise exception 'Returned quantity exceeds the quantity purchased on the original bill';
     end if;
 
