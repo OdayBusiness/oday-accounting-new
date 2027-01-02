@@ -373,3 +373,109 @@ begin
   order by ca.account_type,ca.account_code;
 end;
 $function$;
+
+-- Keep the activity catalog exposed by the module view aligned with each activity,
+-- and execute through caller permissions so underlying RLS remains effective.
+create or replace view public.oday_organization_modules
+with (security_invoker = true)
+as
+with enabled_activities as (
+  select o.id as organization_id, o.activity_type_id
+  from public.organizations o where o.status = 'active'
+  union
+  select oa.organization_id, oa.activity_type_id
+  from public.organization_activities oa
+  join public.organizations o on o.id = oa.organization_id
+  where o.status = 'active' and oa.status = 'active'
+)
+select distinct o.id as organization_id, ea.activity_type_id,
+  effective_activity.code as activity_code, effective_activity.name_ar as activity_name_ar,
+  am.module_code, am.is_enabled
+from public.organizations o
+join enabled_activities ea on ea.organization_id = o.id
+join public.activity_types effective_activity
+  on effective_activity.id = ea.activity_type_id and effective_activity.is_active = true
+join public.activity_modules am
+  on am.activity_type_id = effective_activity.id and am.is_enabled = true
+where o.status = 'active';
+
+-- Financial reports only expose the selected activity's accounts and journal activity.
+create or replace function public.oday_report_trial_balance(
+  p_organization_id uuid,p_from date,p_to date
+) returns table(account_id uuid,account_code text,account_name text,account_type text,
+ opening_debit numeric,opening_credit numeric,period_debit numeric,period_credit numeric,
+ closing_debit numeric,closing_credit numeric)
+language plpgsql set search_path=''
+as $function$
+begin
+ if auth.uid() is null or not public.oday_is_org_member(p_organization_id) then raise exception 'Access denied'; end if;
+ if p_from is null or p_to is null or p_to<p_from then raise exception 'Invalid report date range'; end if;
+ return query
+ select ca.id,ca.account_code,ca.name_ar,ca.account_type,
+  greatest(coalesce(sum(case when je.entry_date<p_from then jl.debit-jl.credit else 0 end),0),0),
+  greatest(coalesce(sum(case when je.entry_date<p_from then jl.credit-jl.debit else 0 end),0),0),
+  coalesce(sum(case when je.entry_date between p_from and p_to then jl.debit else 0 end),0),
+  coalesce(sum(case when je.entry_date between p_from and p_to then jl.credit else 0 end),0),
+  greatest(coalesce(sum(case when je.entry_date<=p_to then jl.debit-jl.credit else 0 end),0),0),
+  greatest(coalesce(sum(case when je.entry_date<=p_to then jl.credit-jl.debit else 0 end),0),0)
+ from public.chart_of_accounts ca
+ left join public.journal_lines jl on jl.organization_id=ca.organization_id and jl.account_id=ca.id
+ left join public.journal_entries je on je.organization_id=jl.organization_id and je.id=jl.journal_entry_id
+  and je.status='posted' and je.entry_date<=p_to
+  and public.oday_branch_matches_current_activity(je.organization_id,je.branch_id)
+ where ca.organization_id=p_organization_id and ca.is_group=false
+  and (ca.activity_type_id=public.oday_current_activity_id(p_organization_id) or public.oday_is_platform_admin())
+ group by ca.id,ca.account_code,ca.name_ar,ca.account_type order by ca.account_code;
+end;
+$function$;
+
+create or replace function public.oday_report_income_statement(
+ p_organization_id uuid,p_from date,p_to date
+) returns table(account_id uuid,account_code text,account_name text,account_type text,amount numeric)
+language plpgsql set search_path=''
+as $function$
+begin
+ if auth.uid() is null or not public.oday_is_org_member(p_organization_id) then raise exception 'Access denied'; end if;
+ if p_from is null or p_to is null or p_to<p_from then raise exception 'Invalid report date range'; end if;
+ return query
+ select ca.id,ca.account_code,ca.name_ar,ca.account_type,
+  case when ca.account_type='revenue'
+   then coalesce(sum(case when je.id is not null then jl.credit-jl.debit else 0 end),0)
+   else coalesce(sum(case when je.id is not null then jl.debit-jl.credit else 0 end),0) end
+ from public.chart_of_accounts ca
+ left join public.journal_lines jl on jl.organization_id=ca.organization_id and jl.account_id=ca.id
+ left join public.journal_entries je on je.organization_id=jl.organization_id and je.id=jl.journal_entry_id
+  and je.status='posted' and je.entry_date between p_from and p_to
+  and public.oday_branch_matches_current_activity(je.organization_id,je.branch_id)
+ where ca.organization_id=p_organization_id and ca.is_group=false
+  and ca.account_type in ('revenue','expense')
+  and (ca.activity_type_id=public.oday_current_activity_id(p_organization_id) or public.oday_is_platform_admin())
+ group by ca.id,ca.account_code,ca.name_ar,ca.account_type order by ca.account_type,ca.account_code;
+end;
+$function$;
+
+create or replace function public.oday_report_balance_sheet(
+ p_organization_id uuid,p_as_of date
+) returns table(account_id uuid,account_code text,account_name text,account_type text,balance numeric)
+language plpgsql set search_path=''
+as $function$
+begin
+ if auth.uid() is null or not public.oday_is_org_member(p_organization_id) then raise exception 'Access denied'; end if;
+ if p_as_of is null then raise exception 'Balance sheet date is required'; end if;
+ return query
+ select ca.id,ca.account_code,ca.name_ar,ca.account_type,
+  case when ca.normal_balance='debit'
+   then coalesce(sum(case when je.id is not null then jl.debit-jl.credit else 0 end),0)
+   else coalesce(sum(case when je.id is not null then jl.credit-jl.debit else 0 end),0) end
+ from public.chart_of_accounts ca
+ left join public.journal_lines jl on jl.organization_id=ca.organization_id and jl.account_id=ca.id
+ left join public.journal_entries je on je.organization_id=jl.organization_id and je.id=jl.journal_entry_id
+  and je.status='posted' and je.entry_date<=p_as_of
+  and public.oday_branch_matches_current_activity(je.organization_id,je.branch_id)
+ where ca.organization_id=p_organization_id and ca.is_group=false
+  and ca.account_type in ('asset','liability','equity')
+  and (ca.activity_type_id=public.oday_current_activity_id(p_organization_id) or public.oday_is_platform_admin())
+ group by ca.id,ca.account_code,ca.name_ar,ca.account_type,ca.normal_balance
+ order by ca.account_type,ca.account_code;
+end;
+$function$;
