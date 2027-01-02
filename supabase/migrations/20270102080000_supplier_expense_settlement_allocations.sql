@@ -15,8 +15,8 @@ alter table public.cash_transaction_allocations
 
 alter table public.cash_transaction_allocations
   add constraint cash_transaction_allocations_expense_fk
-  foreign key (organization_id,expense_id)
-  references public.expenses(organization_id,id) on delete restrict;
+  foreign key (expense_id)
+  references public.expenses(id) on delete restrict;
 
 create unique index if not exists cash_allocations_expense_unique
   on public.cash_transaction_allocations(organization_id,cash_transaction_id,expense_id)
