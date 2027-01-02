@@ -5,9 +5,9 @@ Generated: 2027-01-02
 ## Current reconciliation result
 
 - Supabase project: `oday-erp-main` (`aibybjmsrfxkuncrappo`).
-- Repository migration files: **159**.
-- Applied Supabase migration history entries: **155**.
-- Applied migration names with an exact repository filename: **148** (including repeated source filenames where applicable).
+- Repository migration files: **160**.
+- Applied Supabase migration history entries: **156**.
+- Applied migration names with an exact repository filename: **149** (including repeated source filenames where applicable).
 - Applied database migrations represented by an alternate source filename: **6**.
 - Applied database migrations without a matching source file: **1**.
 - The 8 reconciliation migrations added during this pass were applied successfully through Supabase migration tracking; no old migration was replayed just to force a version match.
@@ -171,6 +171,7 @@ Generated: 2027-01-02
 | 20270102133116 | `require_inventory_movement_source` | `20270102133116_require_inventory_movement_source.sql` |
 | 20270102133158 | `make_inventory_movements_system_generated` | `20270102133158_make_inventory_movements_system_generated.sql` |
 | 20270102134313 | `enforce_selected_activity_on_all_posting_rpcs` | `20270102135000_enforce_selected_activity_on_all_posting_rpcs.sql` |
+| 20270102135744 | `ensure_main_branch_for_added_activity` | `20270102150000_ensure_main_branch_for_added_activity.sql` |
 
 ## Repository files whose names differ from the applied migration name
 
@@ -229,6 +230,7 @@ The following source migrations were applied through the Supabase migration API 
 - `revoke_direct_activity_clone_rpc`
 - `disable_unused_public_application_rpc`
 - `preserve_main_branch_per_activity`
+- `ensure_main_branch_for_added_activity`
 
 The public organization-application RPC had no frontend caller and was already non-executable by `anon` and `authenticated`; the recorded migration keeps those direct grants revoked.
 
