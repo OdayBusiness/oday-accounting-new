@@ -1,0 +1,1 @@
+drop policy if exists inventory_movements_finance_write on public.inventory_movements;
