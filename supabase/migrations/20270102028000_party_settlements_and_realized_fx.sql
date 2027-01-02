@@ -14,12 +14,11 @@ alter table public.organization_settings
 create table if not exists public.cash_transaction_allocations (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete restrict,
-  cash_transaction_id uuid not null,
+  cash_transaction_id uuid not null references public.cash_transactions(id) on delete restrict,
   sales_invoice_id uuid,
   purchase_bill_id uuid,
   allocated_amount numeric(20,6) not null check (allocated_amount>0),
   created_at timestamptz not null default now(),
-  foreign key (organization_id,cash_transaction_id) references public.cash_transactions(organization_id,id) on delete restrict,
   foreign key (organization_id,sales_invoice_id) references public.sales_invoices(organization_id,id) on delete restrict,
   foreign key (organization_id,purchase_bill_id) references public.purchase_bills(organization_id,id) on delete restrict,
   check ((sales_invoice_id is not null and purchase_bill_id is null)
@@ -79,6 +78,9 @@ declare
   v_period_id uuid;
   v_entry_id uuid;
   v_cash_base numeric(20,6);
+  v_source_currency char(3);
+  v_source_party uuid;
+  v_source_status text;
   v_carrying_base numeric(20,6):=0;
   v_allocated numeric(20,6):=0;
   v_fx_difference numeric(20,6);
@@ -146,16 +148,15 @@ begin
         raise exception 'Customer receipts can only be allocated to sales invoices';
       end if;
       select grand_total,currency_code,exchange_rate,customer_id,status
-      into v_source_total,v_base_currency,v_expected_rate,v_cash_account,v_base_currency
+      into v_source_total,v_source_currency,v_expected_rate,v_source_party,v_source_status
       from public.sales_invoices
       where id=v_allocation.sales_invoice_id and organization_id=v_tx.organization_id
       for update;
-      if not found or v_base_currency is null then raise exception 'Allocated sales invoice was not found'; end if;
-      if v_cash_account is distinct from v_tx.party_id then raise exception 'Sales invoice customer does not match settlement party'; end if;
-      if v_base_currency<>v_tx.currency_code then raise exception 'Settlement and sales invoice currencies must match'; end if;
-      if v_expected_rate is null or v_base_currency is null then raise exception 'Sales invoice exchange rate is missing'; end if;
-      if (select status from public.sales_invoices where id=v_allocation.sales_invoice_id)<>'posted'
-        and (select status from public.sales_invoices where id=v_allocation.sales_invoice_id) not in ('partially_paid','paid') then
+      if not found or v_source_currency is null then raise exception 'Allocated sales invoice was not found'; end if;
+      if v_source_party is distinct from v_tx.party_id then raise exception 'Sales invoice customer does not match settlement party'; end if;
+      if v_source_currency<>v_tx.currency_code then raise exception 'Settlement and sales invoice currencies must match'; end if;
+      if v_expected_rate is null then raise exception 'Sales invoice exchange rate is missing'; end if;
+      if v_source_status not in ('posted','partially_paid','paid') then
         raise exception 'Only posted sales invoices can be settled';
       end if;
       select coalesce(sum(a.allocated_amount),0) into v_previously_allocated
@@ -168,15 +169,14 @@ begin
         raise exception 'Supplier payments can only be allocated to purchase bills';
       end if;
       select grand_total,currency_code,exchange_rate,supplier_id,status
-      into v_source_total,v_base_currency,v_expected_rate,v_cash_account,v_base_currency
+      into v_source_total,v_source_currency,v_expected_rate,v_source_party,v_source_status
       from public.purchase_bills
       where id=v_allocation.purchase_bill_id and organization_id=v_tx.organization_id
       for update;
-      if not found or v_base_currency is null then raise exception 'Allocated purchase bill was not found'; end if;
-      if v_cash_account is distinct from v_tx.party_id then raise exception 'Purchase bill supplier does not match settlement party'; end if;
-      if v_base_currency<>v_tx.currency_code then raise exception 'Settlement and purchase bill currencies must match'; end if;
-      if (select status from public.purchase_bills where id=v_allocation.purchase_bill_id)<>'posted'
-        and (select status from public.purchase_bills where id=v_allocation.purchase_bill_id) not in ('partially_paid','paid') then
+      if not found or v_source_currency is null then raise exception 'Allocated purchase bill was not found'; end if;
+      if v_source_party is distinct from v_tx.party_id then raise exception 'Purchase bill supplier does not match settlement party'; end if;
+      if v_source_currency<>v_tx.currency_code then raise exception 'Settlement and purchase bill currencies must match'; end if;
+      if v_source_status not in ('posted','partially_paid','paid') then
         raise exception 'Only posted purchase bills can be settled';
       end if;
       select coalesce(sum(a.allocated_amount),0) into v_previously_allocated
