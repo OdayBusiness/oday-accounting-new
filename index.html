@@ -406,6 +406,7 @@ function rowActions(row,type){
   return buttons.join(" ")||"—";
  }
  if(type==="subscriptions"){
+  if(String(row.status||"").toLowerCase()!=="pending")return "—";
   return `<button class="btn small" data-action="activate-subscription" data-id="${id}">تفعيل اشتراك</button>`;
  }
  return "—";
