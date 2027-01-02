@@ -53,7 +53,7 @@ async function loadActivityContext(activityId,persist){
  currentActivity={id:selected.activity_type_id,code:selected.code,name_ar:selected.name_ar};
  $("activityLabel").textContent=currentActivity.name_ar||"نشاط المؤسسة";
  const pair=await Promise.all([
-  db.from("branches").select("id,name,branch_code,is_active,activity_type_id").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).order("name"),
+  db.from("branches").select("id,name,branch_code,is_active,activity_type_id,is_main").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).order("is_main",{ascending:false}).order("name"),
   db.from("oday_organization_modules").select("module_code").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_enabled",true),
   db.from("organization_settings").select("base_currency,decimal_places,fiscal_year_start_month,costing_method,allow_negative_stock").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).maybeSingle()
  ]);
