@@ -208,6 +208,7 @@ declare
   v_settings public.organization_settings%rowtype;
   v_period_id uuid;
   v_party_account uuid;
+  v_cogs_account uuid;
   v_cash_account uuid;
   v_entry_id uuid;
   v_base_currency char(3);
@@ -359,12 +360,12 @@ begin
         'Inventory restored from sales return',v_line.restored_cost,0);
       v_line_no:=v_line_no+1;
       if v_line.cogs_account_id is null then
-        select id into v_party_account from public.chart_of_accounts
+        select id into v_cogs_account from public.chart_of_accounts
         where organization_id=v_return.organization_id and account_code='5100' and is_active and not is_group;
-      else v_party_account:=v_line.cogs_account_id; end if;
-      if v_party_account is null then raise exception 'Cost of goods sold account is not configured'; end if;
+      else v_cogs_account:=v_line.cogs_account_id; end if;
+      if v_cogs_account is null then raise exception 'Cost of goods sold account is not configured'; end if;
       insert into public.journal_lines(organization_id,journal_entry_id,line_number,account_id,description,debit,credit)
-      values(v_return.organization_id,v_entry_id,v_line_no,v_party_account,'Reverse cost of returned goods',0,v_line.restored_cost);
+      values(v_return.organization_id,v_entry_id,v_line_no,v_cogs_account,'Reverse cost of returned goods',0,v_line.restored_cost);
       v_line_no:=v_line_no+1;
     end if;
   end loop;
