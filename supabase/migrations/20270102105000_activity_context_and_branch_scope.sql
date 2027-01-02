@@ -157,3 +157,45 @@ end;
 $function$;
 revoke all on function public.oday_review_activity_addition_request(uuid,text,text) from public,anon;
 grant execute on function public.oday_review_activity_addition_request(uuid,text,text) to authenticated;
+
+-- Module entitlements are evaluated against the member's selected active activity,
+-- not the union of modules across every activity owned by the organization.
+create or replace function public.oday_has_module_access(
+  p_organization_id uuid,
+  p_module_code text
+) returns boolean
+language sql
+stable
+security definer
+set search_path=''
+as $function$
+  select coalesce(public.oday_is_platform_admin(),false)
+    or exists (
+      select 1
+      from public.organizations o
+      join public.organization_members m
+        on m.organization_id=o.id
+       and m.user_id=(select auth.uid())
+       and m.status='active'
+      join public.organization_activities oa
+        on oa.organization_id=o.id
+       and oa.activity_type_id=coalesce(
+         (select c.activity_type_id
+          from public.organization_activity_contexts c
+          where c.organization_id=o.id and c.user_id=(select auth.uid())),
+         o.activity_type_id
+       )
+       and oa.status='active'
+      join public.activity_types a
+        on a.id=oa.activity_type_id and a.is_active=true
+      join public.activity_modules am
+        on am.activity_type_id=oa.activity_type_id
+       and am.module_code=p_module_code
+       and am.is_enabled=true
+      where o.id=p_organization_id
+        and o.status='active'
+        and public.oday_has_valid_subscription(o.id)
+    );
+$function$;
+revoke all on function public.oday_has_module_access(uuid,text) from public,anon;
+grant execute on function public.oday_has_module_access(uuid,text) to authenticated;
