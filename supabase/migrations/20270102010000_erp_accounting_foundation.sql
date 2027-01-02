@@ -477,14 +477,20 @@ set search_path = ''
 as $$
 declare v_status text;
 begin
-  select status into v_status
-  from public.journal_entries
-  where organization_id = coalesce(new.organization_id,old.organization_id)
-    and id = coalesce(new.journal_entry_id,old.journal_entry_id);
+  if tg_op = 'DELETE' then
+    select status into v_status
+    from public.journal_entries
+    where organization_id = old.organization_id and id = old.journal_entry_id;
+  else
+    select status into v_status
+    from public.journal_entries
+    where organization_id = new.organization_id and id = new.journal_entry_id;
+  end if;
   if v_status in ('posted','reversed') then
     raise exception 'Posted journal entries are immutable';
   end if;
-  return coalesce(new,old);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $$;
 
