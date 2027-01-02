@@ -598,7 +598,7 @@ async function openOpeningBalanceForm(){
   db.from("warehouses").select("id,name").eq("organization_id",currentOrg.id).eq("is_active",true)
  ]);
  pair.forEach(x=>{if(x.error)throw x.error;});const accounts=pair[0].data||[],parties=pair[1].data||[],cash=pair[2].data||[],products=pair[3].data||[],warehouses=pair[4].data||[];
- const ao='<option value="">اختر الحساب</option>'+accounts.map(x=>'<option value="'+x.id+'">'+esc(x.account_code+" — "+x.name_ar)+'</option>').join(""),po='<option value="">اختر الطرف</option>'+parties.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join(""),co='<option value="">اختر الصندوق</option>'+cash.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join(""),pro='<option value="">اختر الصنف</option>'+products.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join(""),wo='<option value="">اختر المستودع</option>'+warehouses.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ const controlIds=new Set(parties.flatMap(p=>[p.receivable_account_id,p.payable_account_id].filter(Boolean)));const generalAccounts=accounts.filter(x=>!controlIds.has(x.id)&&!["1200","2110"].includes(x.account_code));const ao='<option value="">اختر الحساب</option>'+generalAccounts.map(x=>'<option value="'+x.id+'">'+esc(x.account_code+" — "+x.name_ar)+'</option>').join(""),po='<option value="">اختر الطرف</option>'+parties.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join(""),co='<option value="">اختر الصندوق</option>'+cash.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join(""),pro='<option value="">اختر الصنف</option>'+products.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join(""),wo='<option value="">اختر المستودع</option>'+warehouses.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
  $("modalTitle").textContent="إدخال الأرصدة الافتتاحية";
  $("modalFields").innerHTML='<div class="form-grid"><div class="field"><label>تاريخ الأرصدة</label><input id="obDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>الفرع</label><select id="obBranch"><option value="">دون فرع</option>'+branches.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join("")+'</select></div><div class="field" style="grid-column:1/-1"><label>البيان</label><input id="obDescription" required></div></div><div class="panel"><div class="panel-head"><h3>تفاصيل الأرصدة</h3><button class="btn secondary small" type="button" id="addObLine">إضافة سطر</button></div><div id="obLines"></div><div id="obTotals" class="empty"></div></div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
@@ -626,7 +626,7 @@ async function openOpeningBalanceForm(){
    d.querySelector(".obWarehouseWrap").style.display=t==="inventory"?"":"none";
    d.querySelector(".obQtyWrap").style.display=t==="inventory"?"":"none";
    d.querySelector(".obCostWrap").style.display=t==="inventory"?"":"none";
-   d.querySelector(".obDebitWrap").style.display=t==="payable"?"none":"";
+   d.querySelector(".obDebitWrap").style.display=["payable","inventory"].includes(t)?"none":"";
    d.querySelector(".obCreditWrap").style.display=["receivable","cash","inventory"].includes(t)?"none":"";
    if(t==="receivable"||t==="cash"||t==="inventory")d.querySelector(".obCredit").value=0;
    if(t==="payable")d.querySelector(".obDebit").value=0;
@@ -655,7 +655,7 @@ async function openOpeningBalanceForm(){
    }
    if(!lines.length||Math.abs(debit-credit)>0.000001)throw new Error("الأرصدة الافتتاحية غير متوازنة. يجب أن يتساوى المدين والدائن.");
    const batch=await db.from("opening_balance_batches").insert({organization_id:currentOrg.id,branch_id:$("obBranch").value||null,effective_date:$("obDate").value,description:$("obDescription").value.trim(),status:"draft"}).select("id").single();if(batch.error)throw batch.error;
-   const ins=await db.from("opening_balance_lines").insert(lines.map(x=>Object.assign({},x,{batch_id:batch.data.id})));if(ins.error)throw ins.error;
+   const ins=await db.from("opening_balance_lines").insert(lines.map(x=>Object.assign({},x,{batch_id:batch.data.id})));if(ins.error)throw ins.error;const totals=await db.from("opening_balance_batches").update({total_debit:Number(debit.toFixed(6)),total_credit:Number(credit.toFixed(6))}).eq("organization_id",currentOrg.id).eq("id",batch.data.id);if(totals.error)throw totals.error;
    $("modal").classList.add("hidden");notice("تم حفظ دفعة الأرصدة الافتتاحية كمسودة.","success");await loadModule();
   }catch(err){$("modalNotice").textContent=err.message;$("modalNotice").className="notice show error";}
   finally{$("modalSubmit").disabled=false;}
