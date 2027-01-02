@@ -163,7 +163,7 @@ async function renderExpenseDataPage(rows){
 async function openExpenseForm(){
  const pair=await Promise.all([
   db.from("chart_of_accounts").select("id,account_code,name_ar").eq("organization_id",currentOrg.id).eq("account_type","expense").eq("is_active",true).eq("is_group",false).order("account_code"),
-  db.from("chart_of_accounts").select("id,account_code,name_ar").eq("organization_id",currentOrg.id).eq("account_type","asset").eq("is_active",true).eq("is_group",false).order("account_code"),
+  db.from("chart_of_accounts").select("id,account_code,name_ar").eq("organization_id",currentOrg.id).eq("account_type","asset").like("account_code","14%").eq("is_active",true).eq("is_group",false).order("account_code"),
   db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).eq("is_active",true),
   db.from("parties").select("id,name,party_type").eq("organization_id",currentOrg.id).eq("is_active",true).in("party_type",["supplier","both"])
  ]);
@@ -189,6 +189,7 @@ async function openExpenseForm(){
  async function ratesFor(dateValue){const r=await db.from("organization_currency_rates").select("currency_code,rate_to_base").eq("organization_id",currentOrg.id).eq("rate_date",dateValue);if(r.error)throw r.error;const map={};map[currentOrg.currency_code]=1;(r.data||[]).forEach(x=>map[x.currency_code]=Number(x.rate_to_base));$("expCurrency").innerHTML=Object.keys(map).map(c=>'<option value="'+esc(c)+'" data-rate="'+map[c]+'">'+esc(c)+'</option>').join("");$("expRate").value=$("expCurrency").selectedOptions[0].dataset.rate||1;}
  $("expDate").onchange=()=>ratesFor($("expDate").value).catch(e=>notice(e.message,"error"));
  $("expCurrency").onchange=()=>{$("expRate").value=$("expCurrency").selectedOptions[0].dataset.rate||1;};
+ ratesFor($("expDate").value).catch(e=>{$("modalNotice").textContent=e.message;$("modalNotice").className="notice show error";});
  $("modalForm").onsubmit=async e=>{e.preventDefault();$("modalSubmit").disabled=true;try{const amount=Number($("expAmount").value),tax=Number($("expTax").value||0),cashId=$("expCash").value,supplier=$("expSupplier").value,taxAccount=$("expTaxAccount").value;if(amount<=0)throw new Error("أدخل مبلغاً صحيحاً.");if(!cashId&&!supplier)throw new Error("المصروف الآجل يتطلب تحديد المورد.");if(tax>0&&!taxAccount)throw new Error("حدد حساب ضريبة المدخلات.");const payload={organization_id:currentOrg.id,branch_id:$("expBranch").value||null,expense_date:$("expDate").value,description:$("expDesc").value.trim(),expense_account_id:$("expAccount").value,amount:amount,tax_amount:tax,tax_account_id:tax>0?taxAccount:null,party_id:supplier||null,cash_account_id:cashId||null,currency_code:$("expCurrency").value,exchange_rate:Number($("expRate").value||1),status:"draft"};const r=await db.from("expenses").insert(payload).select("id").single();if(r.error)throw r.error;$("modal").classList.add("hidden");notice("تم حفظ المصروف كمسودة.","success");await loadModule();}catch(err){$("modalNotice").textContent=err.message;$("modalNotice").className="notice show error";}finally{$("modalSubmit").disabled=false;}};
 }
 
