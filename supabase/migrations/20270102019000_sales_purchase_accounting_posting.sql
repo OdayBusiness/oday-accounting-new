@@ -233,6 +233,17 @@ begin
 
   perform public.oday_post_journal_entry(v_entry_id);
 
+  if v_bill.payment_terms='cash' then
+    insert into public.cash_transactions(
+      organization_id,branch_id,cash_account_id,transaction_date,transaction_type,amount,
+      party_id,reference,description,journal_entry_id,created_by
+    ) values (
+      v_bill.organization_id,v_bill.branch_id,v_bill.cash_account_id,v_bill.bill_date,'payment',
+      round(v_grand*v_bill.exchange_rate,6),v_bill.supplier_id,'PUR-'||v_bill.bill_number::text,
+      'Payment for purchase bill '||v_bill.bill_number,v_entry_id,auth.uid()
+    );
+  end if;
+
   update public.purchase_bills set status='posted',journal_entry_id=v_entry_id where id=v_bill.id;
   return v_entry_id;
 end;
@@ -463,6 +474,18 @@ begin
   end loop;
 
   perform public.oday_post_journal_entry(v_entry_id);
+
+  if v_invoice.payment_terms='cash' then
+    insert into public.cash_transactions(
+      organization_id,branch_id,cash_account_id,transaction_date,transaction_type,amount,
+      party_id,reference,description,journal_entry_id,created_by
+    ) values (
+      v_invoice.organization_id,v_invoice.branch_id,v_invoice.cash_account_id,v_invoice.invoice_date,'receipt',
+      round(v_grand*v_invoice.exchange_rate,6),v_invoice.customer_id,'SAL-'||v_invoice.invoice_number::text,
+      'Receipt for sales invoice '||v_invoice.invoice_number,v_entry_id,auth.uid()
+    );
+  end if;
+
   update public.sales_invoices set status='posted',journal_entry_id=v_entry_id where id=v_invoice.id;
   return v_entry_id;
 end;
