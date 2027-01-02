@@ -342,7 +342,16 @@ async function refreshDashboard(){
  });
 
  const activityMap={};
+  const organizationMap={};
+  const planMap={};
   dashboardData.activities.forEach(a=>activityMap[a.id]=a.name_ar);
+  dashboardData.organizations.forEach(o=>organizationMap[o.id]=o.name);
+  dashboardData.plans.forEach(p=>planMap[p.id]=p);
+  dashboardData.subscriptions=dashboardData.subscriptions.map(s=>Object.assign({},s,{
+   organization_name:organizationMap[s.organization_id]||"—",
+   plan_price:planMap[s.plan_id]?.price??"—",
+   plan_label:planMap[s.plan_id]?.name_ar||s.plan_name||"—"
+  }));
   dashboardData.activityRequests=dashboardData.activityRequests.map(r=>Object.assign({},r,{current_activity_name:activityMap[r.current_activity_type_id]||"—",requested_activity_name:activityMap[r.requested_activity_type_id]||"—"}));
   $("orgCount").textContent=dashboardData.organizations.length;
  $("appCount").textContent=dashboardData.applications.length;
@@ -361,6 +370,9 @@ async function refreshDashboard(){
 }
 
 const columnLabels={
+  organization_name:"المؤسسة",
+  plan_label:"الخطة",
+  plan_price:"قيمة الاشتراك",
   current_activity_name:"النشاط الحالي",
   requested_activity_name:"النشاط المطلوب",
   reason:"سبب الطلب",
@@ -432,7 +444,7 @@ function renderTable(rows,type,actions=true){
  let preferred={
   organizations:["name","legal_name","country","status","created_at"],
   applications:["applicant_name","email","phone","organization_name","country","status","created_at"],
-  subscriptions:["plan_name","status","payment_status","starts_at","expires_at"],
+  subscriptions:["organization_name","plan_label","plan_price","status","payment_status","starts_at","expires_at"],
   groups:["name","legal_name","country","is_active","created_at"],
   plans:["name_ar","code","price","billing_period","max_branches","max_users","is_active"],
   activities:["name_ar","name_en","code","is_active"],
