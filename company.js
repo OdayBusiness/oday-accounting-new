@@ -252,7 +252,7 @@ async function openReturnForm(kind){
  const partyField=sales?"customer_id":"supplier_id";
  const returnMethodOptions=sales?[["credit_note","إشعار دائن"],["cash","رد نقدي"]]:[["supplier_credit","إشعار مدين للمورد"],["cash","استرداد نقدي"]];
  const cash=await db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).eq("is_active",true);if(cash.error)throw cash.error;
- const sources=await db.from(sourceTable).select("*").eq("organization_id",currentOrg.id).eq("status","posted").order(sourceDate,{ascending:false}).limit(100);if(sources.error)throw sources.error;
+ const sources=await db.from(sourceTable).select("*").eq("organization_id",currentOrg.id).in("status",["posted","partially_paid","paid"]).order(sourceDate,{ascending:false}).limit(100);if(sources.error)throw sources.error;
  if(!sources.data?.length)throw new Error("لا توجد فواتير مرحلة يمكن إرجاعها.");
  const sourceOptions='<option value="">اختر المستند الأصلي</option>'+sources.data.map(x=>'<option value="'+x.id+'">'+esc(x[sourceNumber])+" — "+dt(x[sourceDate])+" — "+fmt(x.grand_total)+'</option>').join("");
  $("modalTitle").textContent=sales?"إنشاء مرتجع مبيعات":"إنشاء مرتجع مشتريات";
