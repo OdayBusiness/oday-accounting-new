@@ -282,6 +282,8 @@ async function openInvoiceForm(kind){if(!canWrite()){notice("ليس لديك ص�
  '<div id="invoiceLines"></div><div id="invoiceTotals" class="empty">الإجماليات ستظهر بعد إضافة البنود.</div></div>'+
  '<div class="field"><label><input id="invPostNow" type="checkbox" style="width:auto;height:auto"> ترحيل الفاتورة مباشرة بعد الحفظ</label></div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
+ function refreshOpeningCashLines(){const available=cash.filter(x=>x.branch_id===$("obBranch").value);document.querySelectorAll(".obCash").forEach(el=>{const previous=el.value;el.innerHTML='<option value="">اختر الصندوق</option>'+available.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");if(available.some(x=>x.id===previous))el.value=previous;else if(available.length)el.value=available[0].id;});}
+ $("obBranch").onchange=refreshOpeningCashLines;
  function addLine(){
   const wrap=document.createElement("div");wrap.className="form-grid invoice-line";wrap.style.cssText="padding:12px 0;border-bottom:1px solid var(--border)";
   wrap.innerHTML='<div class="field"><label>الصنف</label><select class="lineProduct">'+productOptions+'</select></div>'+
@@ -764,7 +766,7 @@ async function openOpeningBalanceForm(){if(!canWrite()){notice("ليس لديك 
  const pair=await Promise.all([
   db.from("chart_of_accounts").select("id,account_code,name_ar,account_type").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).eq("is_group",false).order("account_code"),
   db.from("parties").select("id,name,party_type,receivable_account_id,payable_account_id").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true),
-  db.from("cash_accounts").select("id,name,account_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
+  db.from("cash_accounts").select("id,name,account_id,branch_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
   db.from("products").select("id,name,product_type,inventory_account_id").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).in("product_type",["stock","manufactured"]),
   db.from("warehouses").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true)
  ]);
@@ -787,6 +789,7 @@ async function openOpeningBalanceForm(){if(!canWrite()){notice("ليس لديك 
    '<div class="field obCostWrap"><label>تكلفة الوحدة</label><input class="obCost" type="number" min="0" step="0.000001" value="0"></div>'+
    '<div class="field"><label>البيان</label><input class="obLineDesc"></div><div class="field"><button class="btn danger small obRemove" type="button">حذف</button></div>';
   $("obLines").appendChild(d);
+  refreshOpeningCashLines();
   const type=d.querySelector(".obType");
   function sync(){
    const t=type.value;
