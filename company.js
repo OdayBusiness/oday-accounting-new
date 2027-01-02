@@ -828,5 +828,34 @@ async function renderProductsPage(rows){
  if(canWrite())document.querySelectorAll("[data-toggle-pos]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const next=b.dataset.visible!=="true";const r=await db.from("products").update({is_visible_in_pos:next}).eq("organization_id",currentOrg.id).eq("id",b.dataset.togglePos);if(r.error)throw r.error;notice(next?"تم إظهار الصنف في نقطة البيع.":"تم إخفاء الصنف من نقطة البيع دون حذفه.","success");await loadModule();}catch(e){notice(e.message||"تعذر تغيير ظهور الصنف","error");b.disabled=false;}});
 }
 
-function renderReports(){const now=new Date(),today=now.toISOString().slice(0,10);now.setDate(1);const from=now.toISOString().slice(0,10);$("pageContent").innerHTML='<section class="panel"><div class="panel-head"><h3>الفترة المطلوبة</h3></div><div class="form-grid"><div class="field"><label>من تاريخ</label><input id="reportFrom" type="date" value="'+from+'"></div><div class="field"><label>إلى تاريخ</label><input id="reportTo" type="date" value="'+today+'"></div><div class="field"><label>تاريخ المركز المالي</label><input id="reportAsOf" type="date" value="'+today+'"></div></div><div class="toolbar"><button class="btn" data-report="trial">ميزان المراجعة</button><button class="btn secondary" data-report="income">الأرباح والخسائر</button><button class="btn secondary" data-report="balance">المركز المالي</button></div></section><section class="panel"><div id="reportResult" class="empty">اختر التقرير المطلوب لعرضه.</div></section>';document.querySelectorAll("[data-report]").forEach(b=>b.onclick=async function(){const type=this.dataset.report,out=$("reportResult");out.textContent="جارٍ إعداد التقرير...";try{let rpc,args;if(type==="trial"){rpc="oday_report_trial_balance";args={p_organization_id:currentOrg.id,p_from:$("reportFrom").value,p_to:$("reportTo").value};}else if(type==="income"){rpc="oday_report_income_statement";args={p_organization_id:currentOrg.id,p_from:$("reportFrom").value,p_to:$("reportTo").value};}else{rpc="oday_report_balance_sheet";args={p_organization_id:currentOrg.id,p_as_of:$("reportAsOf").value};}const r=await db.rpc(rpc,args);if(r.error)throw r.error;out.innerHTML=renderTable(Array.isArray(r.data)?r.data:(r.data?[r.data]:[]));}catch(e){out.textContent=e.message||"تعذر إعداد التقرير";}});}
+function renderReports(){
+ const now=new Date(),today=now.toISOString().slice(0,10);now.setDate(1);const from=now.toISOString().slice(0,10);
+ Object.assign(labels,{activity_name:"النشاط",is_consolidated_total:"نوع السطر",opening_debit:"افتتاحي مدين",opening_credit:"افتتاحي دائن",period_debit:"حركة مدين",period_credit:"حركة دائن",closing_debit:"ختامي مدين",closing_credit:"ختامي دائن",amount:"المبلغ",balance:"الرصيد"});
+ let buttons='<button class="btn" data-report="trial">ميزان مراجعة النشاط الحالي</button><button class="btn secondary" data-report="income">أرباح وخسائر النشاط الحالي</button><button class="btn secondary" data-report="balance">مركز مالي النشاط الحالي</button>';
+ if(canAdministerOrg())buttons+='<button class="btn" data-report="consolidated_trial">ميزان مراجعة موحد</button><button class="btn secondary" data-report="consolidated_income">أرباح وخسائر موحدة</button><button class="btn secondary" data-report="consolidated_balance">مركز مالي موحد</button>';
+ $("pageContent").innerHTML='<section class="panel"><div class="panel-head"><h3>الفترة المطلوبة</h3></div><div class="form-grid"><div class="field"><label>من تاريخ</label><input id="reportFrom" type="date" value="'+from+'"></div><div class="field"><label>إلى تاريخ</label><input id="reportTo" type="date" value="'+today+'"></div><div class="field"><label>تاريخ المركز المالي</label><input id="reportAsOf" type="date" value="'+today+'"></div></div><div class="toolbar">'+buttons+'</div><p class="muted">تقارير النشاط الحالي تعرض النشاط المحدد. التقارير الموحدة تجمع الأنشطة النشطة وتعرض تفصيل كل نشاط وإجمالي المؤسسة.</p></section><section class="panel"><div id="reportResult" class="empty">اختر التقرير المطلوب لعرضه.</div></section>';
+ document.querySelectorAll("[data-report]").forEach(b=>b.onclick=async function(){
+  const type=this.dataset.report,out=$("reportResult");out.textContent="جارٍ إعداد التقرير...";
+  try{
+   let rpc,args,cols=null;
+   if(type==="trial"||type==="consolidated_trial"){
+    rpc=type==="trial"?"oday_report_trial_balance":"oday_report_consolidated_trial_balance";
+    args={p_organization_id:currentOrg.id,p_from:$("reportFrom").value,p_to:$("reportTo").value};
+    if(type==="consolidated_trial")cols=["activity_name","is_consolidated_total","account_code","account_name","account_type","opening_debit","opening_credit","period_debit","period_credit","closing_debit","closing_credit"];
+   }else if(type==="income"||type==="consolidated_income"){
+    rpc=type==="income"?"oday_report_income_statement":"oday_report_consolidated_income_statement";
+    args={p_organization_id:currentOrg.id,p_from:$("reportFrom").value,p_to:$("reportTo").value};
+    if(type==="consolidated_income")cols=["activity_name","is_consolidated_total","account_code","account_name","account_type","amount"];
+   }else{
+    rpc=type==="balance"?"oday_report_balance_sheet":"oday_report_consolidated_balance_sheet";
+    args={p_organization_id:currentOrg.id,p_as_of:$("reportAsOf").value};
+    if(type==="consolidated_balance")cols=["activity_name","is_consolidated_total","account_code","account_name","account_type","balance"];
+   }
+   const r=await db.rpc(rpc,args);if(r.error)throw r.error;
+   const data=Array.isArray(r.data)?r.data:(r.data?[r.data]:[]);
+   if(cols)data.forEach(row=>row.is_consolidated_total=row.is_consolidated_total?"إجمالي المؤسسة":"تفصيل النشاط");
+   out.innerHTML=renderTable(data,cols);
+  }catch(e){out.textContent=e.message||"تعذر إعداد التقرير";}
+ });
+}
 $("closeModal").onclick=()=>$("modal").classList.add("hidden");$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.add("hidden");};$("refreshBtn").onclick=async()=>{try{const orgId=currentOrg?.id;validOrganizations=await getMemberships(sessionUser);const index=validOrganizations.findIndex(x=>x.organization.id===orgId);if(index<0){window.location.reload();return;}if($("orgSwitcher"))$("orgSwitcher").value=String(index);await selectOrganization(index);}catch(error){notice(error.message||"تعذر تحديث بيانات المؤسسة والأنشطة.","error");}};$("logoutBtn").onclick=async()=>{await db.auth.signOut();window.location.replace("index.html");};db.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")window.location.replace("index.html");});initialize().catch(e=>notice(e.message||"تعذر تحميل المؤسسة","error"));
