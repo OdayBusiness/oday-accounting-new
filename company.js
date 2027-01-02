@@ -83,7 +83,6 @@ async function openInvoiceForm(kind){
  '<div class="field"><label>العملة</label><select id="invCurrency">'+currencyOptions+'</select></div>'+
  '<div class="field"><label>سعر الصرف إلى العملة الأساسية</label><input id="invRate" type="number" step="0.0000000001" value="1" readonly></div>'+
  '<div class="field"><label>الصندوق / البنك</label><select id="invCash">'+cashOptions+'</select></div>'+
- (sales?"":'<div class="field"><label>مرجع فاتورة المورد</label><input id="invSupplierRef"></div>')+
  '<div class="field" style="grid-column:1/-1"><label>ملاحظات</label><textarea id="invNotes"></textarea></div>'+
  '</div>'+
  '<div class="panel"><div class="panel-head"><h3>بنود الفاتورة</h3><button class="btn secondary small" type="button" id="addInvoiceLine">إضافة بند</button></div>'+
