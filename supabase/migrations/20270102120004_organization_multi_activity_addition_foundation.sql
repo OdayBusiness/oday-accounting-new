@@ -1,0 +1,4 @@
+-- Historical production migration marker.
+-- The complete, idempotent multi-activity foundation is maintained in
+-- 20270102099000_organization_multi_activity_foundation.sql so it runs
+-- before the activity entitlement and integration migrations.
