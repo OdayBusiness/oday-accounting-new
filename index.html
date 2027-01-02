@@ -542,6 +542,7 @@ async function suspendOrganization(id){
 async function activateSubscription(id){
  const record=findRecord("subscriptions",id);
  if(!record)throw new Error("لم يتم العثور على الاشتراك.");
+ if(record.status!=="pending")throw new Error("يمكن تفعيل الاشتراكات قيد الانتظار فقط.");
 
  const orgId=record.organization_id;
  if(!orgId)throw new Error("لا يوجد رقم مؤسسة مرتبط بهذا الاشتراك.");
@@ -566,7 +567,17 @@ async function activateSubscription(id){
  const endDate=new Date(end+"T23:59:59");
  if(Number.isNaN(endDate.getTime())||endDate<=startDate)throw new Error("تاريخ الانتهاء يجب أن يكون بعد تاريخ البداية.");
 
- if(!confirm("تأكيد تفعيل الاشتراك بهذه الخطة والتواريخ؟"))return;
+ if(!["paid","waived"].includes(String(record.payment_status||"").toLowerCase())){
+  if(record.payment_status!=="unpaid")throw new Error("حالة الدفع غير معروفة؛ لا يمكن تفعيل الاشتراك.");
+  if(!confirm("تأكيد استلام قيمة الاشتراك فعلياً؟\nلن يتم تسجيل الدفع إلا بعد تأكيدك."))return;
+  showNotice("dashboardNotice","جارٍ تسجيل تأكيد استلام الدفعة...");
+  const {error:paymentError}=await db.rpc("oday_confirm_subscription_payment",{
+   p_subscription_id:id
+  });
+  if(paymentError)throw new Error("تعذر تأكيد الدفع: "+paymentError.message);
+ }
+
+ if(!confirm("تم التحقق من حالة الدفع. هل تريد الآن تفعيل الاشتراك بالتواريخ المحددة؟"))return;
 
  await runRPC("oday_activate_subscription",{
   p_organization_id:orgId,
