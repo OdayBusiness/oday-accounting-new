@@ -5,8 +5,8 @@ Generated: 2027-01-02
 ## Current reconciliation result
 
 - Supabase project: `oday-erp-main` (`aibybjmsrfxkuncrappo`).
-- Repository migration files: **154**.
-- Applied Supabase migration history entries: **151**.
+- Repository migration files: **159**.
+- Applied Supabase migration history entries: **155**.
 - Applied migration names with an exact repository filename: **144** (including repeated source filenames where applicable).
 - Applied database migrations represented by an alternate source filename: **6**.
 - Applied database migrations without a matching source file: **1**.
@@ -167,6 +167,10 @@ Generated: 2027-01-02
 | 20270102132425 | `revoke_direct_activity_clone_rpc` | `20270102281000_revoke_direct_activity_clone_rpc.sql` |
 | 20270102132427 | `disable_unused_public_application_rpc` | `20270102282000_disable_unused_public_application_rpc.sql` |
 | 20270102132514 | `preserve_main_branch_per_activity` | `20270102283000_preserve_main_branch_per_activity.sql` |
+| 20270102133037 | `activity_isolation_review_hardening` | `20270102133037_activity_isolation_review_hardening.sql` |
+| 20270102133116 | `require_inventory_movement_source` | `20270102133116_require_inventory_movement_source.sql` |
+| 20270102133158 | `make_inventory_movements_system_generated` | `20270102133158_make_inventory_movements_system_generated.sql` |
+| 20270102134313 | `enforce_selected_activity_on_all_posting_rpcs` | `20270102135000_enforce_selected_activity_on_all_posting_rpcs.sql` |
 
 ## Repository files whose names differ from the applied migration name
 
