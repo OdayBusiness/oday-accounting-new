@@ -72,12 +72,12 @@ function openModal(title,fields,submit){$("modalTitle").textContent=title;$("mod
 
 async function renderInvoiceDataPage(rows,kind){
  const title=kind==="sales"?"فواتير المبيعات":"فواتير المشتريات";
- let h='<section class="panel"><div class="panel-head"><h3>'+title+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في الفواتير..."><button class="btn" id="addRecordBtn">فاتورة جديدة</button></div></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الطرف</th><th>نوع الدفع</th><th>العملة</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
+ let h='<section class="panel"><div class="panel-head"><h3>'+title+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في الفواتير...">'+(canWrite()?'<button class="btn" id="addRecordBtn">فاتورة جديدة</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الطرف</th><th>نوع الدفع</th><th>العملة</th><th>الإجمالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
  rows.forEach(r=>{
-  h+='<tr><td>'+fmt(kind==="sales"?r.invoice_number:r.bill_number)+'</td><td>'+dt(kind==="sales"?r.invoice_date:r.bill_date)+'</td><td>'+fmt(kind==="sales"?r.customer_id:r.supplier_id)+'</td><td>'+esc(r.payment_terms)+'</td><td>'+esc(r.currency_code)+'</td><td>'+fmt(r.grand_total)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"?'<button class="btn small" data-post-invoice="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';
+  h+='<tr><td>'+fmt(kind==="sales"?r.invoice_number:r.bill_number)+'</td><td>'+dt(kind==="sales"?r.invoice_date:r.bill_date)+'</td><td>'+fmt(kind==="sales"?r.customer_id:r.supplier_id)+'</td><td>'+esc(r.payment_terms)+'</td><td>'+esc(r.currency_code)+'</td><td>'+fmt(r.grand_total)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"&&canWrite()?'<button class="btn small" data-post-invoice="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';
  });
  h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;
- $("addRecordBtn").onclick=()=>openInvoiceForm(kind);
+ if(canWrite())$("addRecordBtn").onclick=()=>openInvoiceForm(kind);
  $("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
  document.querySelectorAll("[data-post-invoice]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const rpc=kind==="sales"?"oday_post_sales_invoice":"oday_post_purchase_bill";const arg=kind==="sales"?{p_invoice_id:b.dataset.postInvoice}:{p_bill_id:b.dataset.postInvoice};const r=await db.rpc(rpc,arg);if(r.error)throw r.error;notice("تم ترحيل الفاتورة وربطها بالقيد والمخزون.","success");await loadModule();}catch(e){notice(e.message||"تعذر ترحيل الفاتورة","error");b.disabled=false;}});
 }
@@ -232,10 +232,10 @@ async function openExpenseForm(){
 
 async function renderReturnDataPage(rows,kind){
  const sales=kind==="sales_returns",title=sales?"مردودات المبيعات":"مردودات المشتريات";
- let h='<section class="panel"><div class="panel-head"><h3>'+title+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في المرتجعات..."><button class="btn" id="addRecordBtn">مرتجع جديد</button></div></div><div class="table-wrap"><table><thead><tr><th>رقم المرتجع</th><th>التاريخ</th><th>المستند الأصلي</th><th>الإجمالي</th><th>طريقة المعالجة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
- rows.forEach(r=>{h+='<tr><td>'+fmt(r.return_number)+'</td><td>'+dt(r.return_date)+'</td><td>'+esc((sales?r.original_invoice_id:r.original_bill_id)||"")+'</td><td>'+fmt(r.grand_total)+'</td><td>'+esc(r.refund_method)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"?'<button class="btn small" data-post-return="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';});
+ let h='<section class="panel"><div class="panel-head"><h3>'+title+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في المرتجعات...">'+(canWrite()?'<button class="btn" id="addRecordBtn">مرتجع جديد</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>رقم المرتجع</th><th>التاريخ</th><th>المستند الأصلي</th><th>الإجمالي</th><th>طريقة المعالجة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
+ rows.forEach(r=>{h+='<tr><td>'+fmt(r.return_number)+'</td><td>'+dt(r.return_date)+'</td><td>'+esc((sales?r.original_invoice_id:r.original_bill_id)||"")+'</td><td>'+fmt(r.grand_total)+'</td><td>'+esc(r.refund_method)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"&&canWrite()?'<button class="btn small" data-post-return="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';});
  h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;
- $("addRecordBtn").onclick=()=>openReturnForm(sales?"sales":"purchase");
+ if(canWrite())$("addRecordBtn").onclick=()=>openReturnForm(sales?"sales":"purchase");
  $("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
  document.querySelectorAll("[data-post-return]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const rpc=sales?"oday_post_sales_return":"oday_post_purchase_return";const r=await db.rpc(rpc,{p_return_id:b.dataset.postReturn});if(r.error)throw r.error;notice("تم ترحيل المرتجع وعكس أثره المحاسبي والمخزني.","success");await loadModule();}catch(e){notice(e.message||"تعذر ترحيل المرتجع","error");b.disabled=false;}});
 }
