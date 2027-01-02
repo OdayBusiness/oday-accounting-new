@@ -3,6 +3,7 @@ const SUPABASE_URL="https://aibybjmsrfxkuncrappo.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_t-CRsg0cSlNh_C88a6ZndQ_C1zCg8Ft";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
+function filterCashSelect(selectId,rows,branchId,placeholder="اختر الصندوق أو البنك"){const el=$(selectId);if(!el)return;const previous=el.value;const available=(rows||[]).filter(x=>x.branch_id===branchId);el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+available.map(x=>'<option value="'+x.id+'">'+esc(x.name)+(x.account_kind?' ('+esc(x.account_kind)+')':'')+'</option>').join("");if(available.some(x=>x.id===previous))el.value=previous;else if(available.length)el.value=available[0].id;}
 let sessionUser=null,currentOrg=null,currentRole=null,currentActivity=null,selectedActivityId=null,organizationActivities=[],branches=[],validOrganizations=[],modules=[],activeModule="dashboard",tableRows=[];
 const labels={name:"الاسم",full_name:"اسم الموظف",party_type:"نوع الطرف",phone:"الهاتف",email:"البريد الإلكتروني",address:"العنوان",tax_number:"الرقم الضريبي",sku:"رمز الصنف",barcode:"الباركود",unit_name:"الوحدة",product_type:"نوع الصنف",cost_price:"تكلفة الوحدة",sale_price:"سعر البيع",minimum_quantity:"حد التنبيه",is_visible_in_pos:"ظاهر في نقطة البيع",is_active:"نشط",created_at:"تاريخ الإنشاء",status:"الحالة",invoice_number:"رقم الفاتورة",bill_number:"رقم الفاتورة",invoice_date:"تاريخ الفاتورة",bill_date:"تاريخ الفاتورة",grand_total:"الإجمالي",currency_code:"العملة",expense_number:"رقم المصروف",expense_date:"تاريخ المصروف",amount:"المبلغ",tax_amount:"الضريبة",account_code:"رمز الحساب",name_ar:"اسم الحساب",account_type:"نوع الحساب",normal_balance:"طبيعة الحساب",entry_number:"رقم القيد",entry_date:"تاريخ القيد",description:"البيان",debit:"مدين",credit:"دائن",quantity_on_hand:"الكمية المتاحة",weighted_average_cost:"متوسط التكلفة",inventory_value:"قيمة المخزون",below_minimum:"أقل من الحد",balance:"الرصيد",account_kind:"نوع الحساب النقدي",receivable_balance:"رصيد العملاء",payable_balance:"رصيد الموردين",period_start:"بداية الفترة",period_end:"نهاية الفترة",total_gross:"إجمالي الرواتب",total_deductions:"الاستقطاعات",total_net:"صافي الرواتب",paid_amount:"المدفوع",outstanding_amount:"المتبقي",payment_status:"حالة الدفع",order_number:"رقم أمر الإنتاج",order_date:"تاريخ الإنتاج",transfer_number:"رقم التحويل",transfer_date:"تاريخ التحويل",adjustment_number:"رقم التسوية",adjustment_date:"تاريخ التسوية",module_code:"القسم"};
 const meta={
@@ -249,7 +250,7 @@ async function openInvoiceForm(kind){if(!canWrite()){notice("ليس لديك ص�
   db.from("parties").select("id,name,party_type").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true),
   db.from("products").select("id,name,product_type,sale_price,cost_price").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true),
   db.from("warehouses").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
-  db.from("cash_accounts").select("id,name,account_kind").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
+  db.from("cash_accounts").select("id,name,account_kind,branch_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
   db.from("tax_codes").select("id,code,name_ar,rate,is_recoverable").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true),
   db.from("organization_currency_rates").select("currency_code,rate_to_base").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("rate_date",new Date().toISOString().slice(0,10))
  ]);
@@ -299,6 +300,7 @@ async function openInvoiceForm(kind){if(!canWrite()){notice("ليس لديك ص�
  }
  function recalc(){let subtotal=0,discount=0,tax=0;document.querySelectorAll(".invoice-line").forEach(row=>{const q=Number(row.querySelector(".lineQty").value||0),p=Number(row.querySelector(".linePrice").value||0),d=Number(row.querySelector(".lineDiscount").value||0),opt=row.querySelector(".lineTax").selectedOptions[0],rate=Number(opt?.dataset.rate||0),net=Math.max(0,q*p-d),t=net*rate/100;subtotal+=q*p;discount+=d;tax+=t;row.querySelector(".lineTotal").value=net.toFixed(2);});$("invoiceTotals").textContent="الإجمالي قبل الخصم: "+subtotal.toFixed(2)+" | الخصم: "+discount.toFixed(2)+" | الضريبة: "+tax.toFixed(2)+" | الإجمالي: "+(subtotal-discount+tax).toFixed(2);}
  $("addInvoiceLine").onclick=addLine;addLine();
+ const refreshInvoiceCash=()=>filterCashSelect("invCash",cash,$("invBranch").value,"اختر الصندوق أو البنك");$("invBranch").onchange=refreshInvoiceCash;refreshInvoiceCash();
  $("invTerms").onchange=function(){$("invCash").disabled=this.value==="credit";if(this.value==="credit")$("invCash").value="";};
  $("invCurrency").onchange=function(){const o=this.selectedOptions[0];$("invRate").value=o.dataset.rate||1;};
  $("invCurrency").dispatchEvent(new Event("change"));
@@ -359,7 +361,7 @@ async function openExpenseForm(){if(!canWrite()){notice("ليس لديك صلا�
  const pair=await Promise.all([
   db.from("chart_of_accounts").select("id,account_code,name_ar").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("account_type","expense").eq("is_active",true).eq("is_group",false).order("account_code"),
   db.from("chart_of_accounts").select("id,account_code,name_ar").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("account_type","asset").like("account_code","14%").eq("is_active",true).eq("is_group",false).order("account_code"),
-  db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
+  db.from("cash_accounts").select("id,name,branch_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
   db.from("parties").select("id,name,party_type").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).in("party_type",["supplier","both"])
  ]);
  pair.forEach(x=>{if(x.error)throw x.error;});
@@ -381,6 +383,7 @@ async function openExpenseForm(){if(!canWrite()){notice("ليس لديك صلا�
  '<div class="field"><label>سعر الصرف</label><input id="expRate" type="number" step="0.0000000001" value="1" readonly></div>'+
  '</div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
+ const refreshExpenseCash=()=>filterCashSelect("expCash",cash,$("expBranch").value,"اختر الصندوق أو البنك");$("expBranch").onchange=refreshExpenseCash;refreshExpenseCash();
  async function ratesFor(dateValue){const r=await db.from("organization_currency_rates").select("currency_code,rate_to_base").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("rate_date",dateValue);if(r.error)throw r.error;const map={};map[currentOrg.currency_code]=1;(r.data||[]).forEach(x=>map[x.currency_code]=Number(x.rate_to_base));$("expCurrency").innerHTML=Object.keys(map).map(c=>'<option value="'+esc(c)+'" data-rate="'+map[c]+'">'+esc(c)+'</option>').join("");$("expRate").value=$("expCurrency").selectedOptions[0].dataset.rate||1;}
  $("expDate").onchange=()=>ratesFor($("expDate").value).catch(e=>notice(e.message,"error"));
  $("expCurrency").onchange=()=>{$("expRate").value=$("expCurrency").selectedOptions[0].dataset.rate||1;};
@@ -411,7 +414,7 @@ async function openReturnForm(kind){if(!canWrite()){notice("ليس لديك صل
  const sourceDate=sales?"invoice_date":"bill_date";
  const partyField=sales?"customer_id":"supplier_id";
  const returnMethodOptions=sales?[["credit_note","إشعار دائن"],["cash","رد نقدي"]]:[["supplier_credit","إشعار مدين للمورد"],["cash","استرداد نقدي"]];
- const cash=await db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true);if(cash.error)throw cash.error;
+ const cashResult=await db.from("cash_accounts").select("id,name,branch_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true);if(cashResult.error)throw cashResult.error;const cash=cashResult.data||[];
  const sources=await db.from(sourceTable).select("*").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).in("status",["posted","partially_paid","paid"]).order(sourceDate,{ascending:false}).limit(100);if(sources.error)throw sources.error;
  if(!sources.data?.length)throw new Error("لا توجد فواتير مرحلة يمكن إرجاعها.");
  const sourceOptions='<option value="">اختر المستند الأصلي</option>'+sources.data.map(x=>'<option value="'+x.id+'">'+esc(x[sourceNumber])+" — "+dt(x[sourceDate])+" — "+fmt(x.grand_total)+'</option>').join("");
@@ -420,7 +423,7 @@ async function openReturnForm(kind){if(!canWrite()){notice("ليس لديك صل
  '<div class="field"><label>المستند الأصلي</label><select id="retSource" required>'+sourceOptions+'</select></div>'+
  '<div class="field"><label>تاريخ المرتجع</label><input id="retDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></div>'+
  '<div class="field"><label>طريقة المعالجة</label><select id="retMethod">'+returnMethodOptions.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join("")+'</select></div>'+
- '<div class="field"><label>الصندوق / البنك (للرد النقدي)</label><select id="retCash"><option value="">اختر</option>'+(cash.data||[]).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select></div>'+
+ '<div class="field"><label>الصندوق / البنك (للرد النقدي)</label><select id="retCash"><option value="">اختر</option>'+cash.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select></div>'+
  '<div class="field" style="grid-column:1/-1"><label>ملاحظات</label><textarea id="retNotes"></textarea></div>'+
  '</div><div class="panel"><div class="panel-head"><h3>الأصناف القابلة للإرجاع</h3></div><div id="returnLines"><div class="empty">اختر الفاتورة الأصلية لتحميل بنودها.</div></div><div id="returnTotals" class="empty"></div></div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
@@ -429,7 +432,8 @@ async function openReturnForm(kind){if(!canWrite()){notice("ليس لديك صل
  $("retMethod").dispatchEvent(new Event("change"));
  $("retSource").onchange=async()=>{
   const src=sources.data.find(x=>x.id===$("retSource").value);selectedSource=src;selectedLines=[];
-  if(!src){$("returnLines").innerHTML='<div class="empty">اختر الفاتورة الأصلية.</div>';return;}
+  if(!src){filterCashSelect("retCash",cash,null,"اختر الصندوق أو البنك");$("returnLines").innerHTML='<div class="empty">اختر الفاتورة الأصلية.</div>';return;}
+  filterCashSelect("retCash",cash,src.branch_id,"اختر الصندوق أو البنك");
   const q=await db.from(sourceLines).select("*").eq("organization_id",currentOrg.id).eq(sourceIdField,src.id).order("line_number");if(q.error)throw q.error;
   const used=await db.from(returnLines).select("original_"+(sales?"invoice":"bill")+"_line_id,quantity,"+returnIdField).eq("organization_id",currentOrg.id);if(used.error)throw used.error;
   const returns=await db.from(returnTable).select("id,status").eq("organization_id",currentOrg.id).eq("status","posted");if(returns.error)throw returns.error;
@@ -484,7 +488,7 @@ async function renderCashPage(){
 async function openCashVoucher(type){if(!canWrite()){notice("ليس لديك صلاحية تنفيذ هذا الإجراء في المؤسسة.","error");return;}
  const receipt=type==="receipt";
  const pair=await Promise.all([
-  db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
+  db.from("cash_accounts").select("id,name,branch_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true),
   db.from("parties").select("id,name,party_type,receivable_account_id,payable_account_id").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).in("party_type",receipt?["customer","both"]:["supplier","both"]),
   db.from("chart_of_accounts").select("id,account_code,name_ar,account_type").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).eq("is_group",false).order("account_code")
  ]);
@@ -507,6 +511,7 @@ async function openCashVoucher(type){if(!canWrite()){notice("ليس لديك ص�
  '<div class="field" style="grid-column:1/-1"><label>البيان</label><input id="cashDescription"></div></div>'+
  '<div class="panel" id="allocationPanel"><div class="panel-head"><h3>تخصيص السند على الفواتير والذمم</h3></div><div id="allocationList" class="empty">اختر الطرف لتحميل الذمم المفتوحة.</div></div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
+ const refreshCashVoucherAccounts=()=>filterCashSelect("cashAccount",cash,$("cashBranch").value,"اختر الصندوق أو البنك");$("cashBranch").onchange=refreshCashVoucherAccounts;refreshCashVoucherAccounts();
  let openItems=[];
  async function refreshRates(dateValue){const rr=await db.from("organization_currency_rates").select("currency_code,rate_to_base").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("rate_date",dateValue);if(rr.error)throw rr.error;const map={};map[currentOrg.currency_code]=1;(rr.data||[]).forEach(x=>map[x.currency_code]=Number(x.rate_to_base));$("cashCurrency").innerHTML=Object.keys(map).map(c=>'<option value="'+esc(c)+'" data-rate="'+map[c]+'">'+esc(c)+'</option>').join("");$("cashRate").value=$("cashCurrency").selectedOptions[0].dataset.rate||1;}
  $("cashDate").onchange=()=>refreshRates($("cashDate").value).catch(e=>notice(e.message,"error"));$("cashCurrency").onchange=()=>$("cashRate").value=$("cashCurrency").selectedOptions[0].dataset.rate||1;refreshRates($("cashDate").value).catch(e=>{$("modalNotice").textContent=e.message;$("modalNotice").className="notice show error";});
@@ -566,11 +571,12 @@ async function openCashVoucher(type){if(!canWrite()){notice("ليس لديك ص�
 }
 async function isPurchaseBill(id){const r=await db.from("purchase_bills").select("id").eq("organization_id",currentOrg.id).eq("id",id).maybeSingle();if(r.error)throw r.error;return !!r.data;}
 async function openCashTransfer(){if(!canWrite()){notice("ليس لديك صلاحية تنفيذ هذا الإجراء في المؤسسة.","error");return;}
- const r=await db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true);if(r.error)throw r.error;const accounts=r.data||[];if(accounts.length<2)throw new Error("يلزم وجود حسابين نقديين أو بنكيين على الأقل للتحويل.");
+ const r=await db.from("cash_accounts").select("id,name,branch_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true);if(r.error)throw r.error;const accounts=r.data||[];if(accounts.length<2)throw new Error("يلزم وجود حسابين نقديين أو بنكيين على الأقل للتحويل.");
  const options=accounts.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
  $("modalTitle").textContent="تحويل بين الصناديق والبنوك";
  $("modalFields").innerHTML='<div class="form-grid"><div class="field"><label>التاريخ</label><input id="trDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>الفرع</label><select id="trBranch" required><option value="">اختر الفرع</option>'+branches.map((b,i)=>'<option value="'+b.id+'" '+(i===0?'selected':'')+'>'+esc(b.name)+'</option>').join("")+'</select></div><div class="field"><label>من حساب</label><select id="trFrom">'+options+'</select></div><div class="field"><label>إلى حساب</label><select id="trTo">'+options+'</select></div><div class="field"><label>المبلغ بالعملة الأساسية</label><input id="trAmount" type="number" min="0.000001" step="0.000001"></div><div class="field" style="grid-column:1/-1"><label>البيان</label><input id="trDesc"></div></div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
+ const refreshTransferAccounts=()=>{filterCashSelect("trFrom",accounts,$("trBranch").value,"اختر الحساب المصدر");filterCashSelect("trTo",accounts,$("trBranch").value,"اختر الحساب الوجهة");};$("trBranch").onchange=refreshTransferAccounts;refreshTransferAccounts();
  $("modalForm").onsubmit=async e=>{e.preventDefault();$("modalSubmit").disabled=true;try{const from=$("trFrom").value,to=$("trTo").value,amount=Number($("trAmount").value);if(from===to)throw new Error("يجب اختيار حسابين مختلفين.");if(amount<=0)throw new Error("أدخل مبلغاً صحيحاً.");const r=await db.rpc("oday_post_cash_transfer",{p_organization_id:currentOrg.id,p_branch_id:$("trBranch").value,p_from_cash_account_id:from,p_to_cash_account_id:to,p_transfer_date:$("trDate").value,p_amount:amount,p_description:$("trDesc").value||null});if(r.error)throw r.error;$("modal").classList.add("hidden");notice("تم تنفيذ التحويل بين الحسابين.","success");await loadModule();}catch(err){$("modalNotice").textContent=err.message;$("modalNotice").className="notice show error";}finally{$("modalSubmit").disabled=false;}};
 }
 
@@ -661,7 +667,8 @@ async function openPayrollRunForm(){if(!canWrite()){notice("ليس لديك صل
  $("modalForm").onsubmit=async e=>{e.preventDefault();$("modalSubmit").disabled=true;try{const start=$("payStart").value,end=$("payEnd").value;if(!start||!end||end<start)throw new Error("حدد فترة رواتب صحيحة.");const branchId=$("payBranch").value,selectedEmployees=Array.from(document.querySelectorAll("tr[data-employee]")).filter(tr=>tr.dataset.employeeBranch===branchId);if(!branchId||!selectedEmployees.length)throw new Error("اختر فرعاً يحتوي على موظفين نشطين.");const run=await db.from("payroll_runs").insert({organization_id:currentOrg.id,branch_id:branchId,period_start:start,period_end:end,status:"draft"}).select("id").single();if(run.error)throw run.error;const inputs=selectedEmployees.map(tr=>({organization_id:currentOrg.id,payroll_run_id:run.data.id,employee_id:tr.dataset.employee,worked_days:Number(tr.querySelector(".payDays").value||0),worked_hours:Number(tr.querySelector(".payHours").value||0),overtime_amount:Number(tr.querySelector(".payOvertime").value||0),allowances:Number(tr.querySelector(".payAllowance").value||0),deductions:Number(tr.querySelector(".payDeduction").value||0)}));const ins=await db.from("payroll_work_inputs").insert(inputs);if(ins.error)throw ins.error;const rebuild=await db.rpc("oday_rebuild_payroll_run",{p_payroll_run_id:run.data.id});if(rebuild.error)throw rebuild.error;$("modal").classList.add("hidden");notice("تم إنشاء دورة الرواتب واحتساب مستحقات الموظفين.","success");await loadModule();}catch(err){$("modalNotice").textContent=err.message;$("modalNotice").className="notice show error";}finally{$("modalSubmit").disabled=false;}};
 }
 async function openPayrollPayment(runId,outstanding){if(!canWrite()){notice("ليس لديك صلاحية تنفيذ هذا الإجراء في المؤسسة.","error");return;}
- const r=await db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).eq("is_active",true);if(r.error)throw r.error;const cash=r.data||[];if(!cash.length)throw new Error("أنشئ صندوقاً أو حساباً بنكياً أولاً.");
+ const runResult=await db.from("payroll_runs").select("branch_id").eq("organization_id",currentOrg.id).eq("id",runId).maybeSingle();if(runResult.error)throw runResult.error;if(!runResult.data?.branch_id)throw new Error("فرع مسير الرواتب غير محدد.");
+ const r=await db.from("cash_accounts").select("id,name,branch_id").eq("organization_id",currentOrg.id).eq("branch_id",runResult.data.branch_id).eq("is_active",true);if(r.error)throw r.error;const cash=r.data||[];if(!cash.length)throw new Error("لا يوجد صندوق أو حساب بنكي نشط في فرع مسير الرواتب.");
  $("modalTitle").textContent="سداد الرواتب";
  $("modalFields").innerHTML='<div class="form-grid"><div class="field"><label>تاريخ السداد</label><input id="payDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>الصندوق / البنك</label><select id="payCash">'+cash.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("")+'</select></div><div class="field"><label>المبلغ المتبقي</label><input readonly value="'+outstanding+'"></div><div class="field"><label>مبلغ السداد</label><input id="payAmount" type="number" min="0.000001" max="'+outstanding+'" step="0.000001" value="'+outstanding+'"></div><div class="field" style="grid-column:1/-1"><label>البيان</label><input id="payDesc" value="سداد رواتب"></div></div>';
  $("modalNotice").className="notice";$("modal").classList.remove("hidden");
