@@ -99,9 +99,9 @@ async function renderSettingsPage(){
  }else{
   h+='<p class="muted">يمكنك طلب إضافة نشاط تجاري آخر إلى المؤسسة. لن تظهر أقسام النشاط الإضافي إلا بعد موافقة مالك المنصة.</p>';
   h+='<form id="activityAdditionRequestForm"><div class="form-grid"><div class="field"><label>النشاط الإضافي المطلوب</label><select id="additionActivity" required><option value="">اختر النشاط</option>';
-  (activitiesResult.data||[]).filter(a=>!activeIds.has(a.id)&&!pendingAdditionIds.has(a.id)).forEach(a=>{h+='<option value="'+esc(a.id)+'">'+esc(a.name_ar)+'</option>';});
+  (activitiesResult.data||[]).filter(a=>a.id!==currentOrg.activity_type_id&&!activeIds.has(a.id)&&!pendingAdditionIds.has(a.id)).forEach(a=>{h+='<option value="'+esc(a.id)+'">'+esc(a.name_ar)+'</option>';});
   h+='</select></div><div class="field"><label>سبب الإضافة</label><textarea id="additionReason" required rows="3" placeholder="اشرح سبب إضافة النشاط..."></textarea></div></div><button class="btn" type="submit">إرسال طلب إضافة النشاط</button></form>';
-  if(!activitiesResult.data?.some(a=>!activeIds.has(a.id)&&!pendingAdditionIds.has(a.id)))h+='<div class="empty">لا توجد أنشطة أخرى متاحة للطلب حالياً.</div>';
+  if(!activitiesResult.data?.some(a=>a.id!==currentOrg.activity_type_id&&!activeIds.has(a.id)&&!pendingAdditionIds.has(a.id)))h+='<div class="empty">لا توجد أنشطة أخرى متاحة للطلب حالياً.</div>';
  }
  h+='</section>';
 
