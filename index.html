@@ -361,6 +361,10 @@ async function refreshDashboard(){
 }
 
 const columnLabels={
+  current_activity_name:"النشاط الحالي",
+  requested_activity_name:"النشاط المطلوب",
+  reason:"سبب الطلب",
+  review_notes:"ملاحظات المراجعة",
  name:"الاسم",
  legal_name:"الاسم القانوني",
  organization_name:"اسم المؤسسة",
@@ -444,7 +448,7 @@ function renderTable(rows,type,actions=true){
 
  rows.forEach(row=>{
   html+="<tr>"+cols.map(k=>`<td>${displayValue(k,row[k])}</td>`).join("");
-  if(actions&&["organizations","applications","subscriptions"].includes(type)){
+  if(actions&&["organizations","applications","subscriptions","activityRequests"].includes(type)){
    html+=`<td>${rowActions(row,type)}</td>`;
   }
   html+="</tr>";
