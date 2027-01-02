@@ -237,7 +237,8 @@ let dashboardData={
  plans:[],
  activities:[],
  activityRequests:[],
- activityAdditionRequests:[]
+ activityAdditionRequests:[],
+ organizationActivities:[]
 };
 
 const $=id=>document.getElementById(id);
@@ -330,7 +331,8 @@ async function refreshDashboard(){
   ["plans","subscription_plans"],
   ["activities","activity_types"],
   ["activityRequests","organization_activity_requests"],
-  ["activityAdditionRequests","organization_activity_addition_requests"]
+  ["activityAdditionRequests","organization_activity_addition_requests"],
+  ["organizationActivities","organization_activities"]
  ];
 
  const results=await Promise.allSettled(requests.map(x=>loadTable(x[1])));
@@ -350,6 +352,16 @@ async function refreshDashboard(){
   const organizationMap={};
   const planMap={};
   dashboardData.activities.forEach(a=>activityMap[a.id]=a.name_ar);
+  const organizationActivityMap={};
+  dashboardData.organizationActivities.filter(x=>x.status==="active").forEach(x=>{
+   if(!organizationActivityMap[x.organization_id])organizationActivityMap[x.organization_id]=[];
+   const activityName=activityMap[x.activity_type_id];
+   if(activityName&&!organizationActivityMap[x.organization_id].includes(activityName))organizationActivityMap[x.organization_id].push(activityName);
+  });
+  dashboardData.organizations=dashboardData.organizations.map(o=>Object.assign({},o,{
+   primary_activity_name:activityMap[o.activity_type_id]||"—",
+   active_activity_names:(organizationActivityMap[o.id]||[]).join("، ")||activityMap[o.activity_type_id]||"—"
+  }));
   dashboardData.organizations.forEach(o=>organizationMap[o.id]=o.name);
   dashboardData.plans.forEach(p=>planMap[p.id]=p);
   dashboardData.subscriptions=dashboardData.subscriptions.map(s=>{
@@ -386,6 +398,8 @@ async function refreshDashboard(){
 
 const columnLabels={
   organization_name:"المؤسسة",
+  primary_activity_name:"النشاط الأساسي",
+  active_activity_names:"الأنشطة المفعّلة",
   plan_label:"الخطة",
   plan_price:"قيمة الاشتراك",
   status_display:"حالة الاشتراك الفعلية",
@@ -462,7 +476,7 @@ function renderTable(rows,type,actions=true){
  if(!rows||!rows.length)return '<div class="empty">لا توجد سجلات حالياً.</div>';
 
  let preferred={
-  organizations:["name","legal_name","country","status","created_at"],
+  organizations:["name","legal_name","primary_activity_name","active_activity_names","country","status","created_at"],
   applications:["applicant_name","email","phone","organization_name","country","status","created_at"],
   subscriptions:["organization_name","plan_label","plan_price","status_display","payment_status","starts_at","expires_at"],
   groups:["name","legal_name","country","is_active","created_at"],
