@@ -169,7 +169,8 @@ td{color:#dce5ee}
    <button class="nav" data-page="groups">⌘ مجموعات الشركات</button>
    <button class="nav" data-page="plans">◇ الخطط والاشتراكات</button>
    <button class="nav" data-page="activities">▤ الأنشطة التجارية</button>
-    <button class="nav" data-page="activityRequests">⇄ طلبات تغيير النشاط</button>
+    <button class="nav" data-page="activityRequests">⇄ طلبات تغيير النشاط الأساسي</button>
+    <button class="nav" data-page="activityAdditionRequests">＋ طلبات إضافة نشاط</button>
   </aside>
 
   <main class="main">
@@ -234,7 +235,8 @@ let dashboardData={
  groups:[],
  plans:[],
  activities:[],
- activityRequests:[]
+ activityRequests:[],
+ activityAdditionRequests:[]
 };
 
 const $=id=>document.getElementById(id);
@@ -326,7 +328,8 @@ async function refreshDashboard(){
   ["groups","company_groups"],
   ["plans","subscription_plans"],
   ["activities","activity_types"],
-  ["activityRequests","organization_activity_requests"]
+  ["activityRequests","organization_activity_requests"],
+  ["activityAdditionRequests","organization_activity_addition_requests"]
  ];
 
  const results=await Promise.allSettled(requests.map(x=>loadTable(x[1])));
@@ -361,6 +364,7 @@ async function refreshDashboard(){
    });
   });
   dashboardData.activityRequests=dashboardData.activityRequests.map(r=>Object.assign({},r,{current_activity_name:activityMap[r.current_activity_type_id]||"—",requested_activity_name:activityMap[r.requested_activity_type_id]||"—"}));
+  dashboardData.activityAdditionRequests=dashboardData.activityAdditionRequests.map(r=>Object.assign({},r,{requested_activity_name:activityMap[r.requested_activity_type_id]||"—"}));
   $("orgCount").textContent=dashboardData.organizations.length;
  $("appCount").textContent=dashboardData.applications.length;
  $("subCount").textContent=dashboardData.subscriptions.length;
@@ -445,6 +449,10 @@ function rowActions(row,type){
   if(row.status!=="pending")return "—";
   return `<button class="btn small" data-action="approve-activity-change" data-id="${id}">موافقة</button> <button class="btn danger small" data-action="reject-activity-change" data-id="${id}">رفض</button>`;
  }
+ if(type==="activityAdditionRequests"){
+  if(row.status!=="pending")return "—";
+  return `<button class="btn small" data-action="approve-activity-addition" data-id="${id}">موافقة</button> <button class="btn danger small" data-action="reject-activity-addition" data-id="${id}">رفض</button>`;
+ }
  return "—";
 }
 
@@ -458,14 +466,15 @@ function renderTable(rows,type,actions=true){
   groups:["name","legal_name","country","is_active","created_at"],
   plans:["name_ar","code","price","billing_period","max_branches","max_users","is_active"],
   activities:["name_ar","name_en","code","is_active"],
-  activityRequests:["current_activity_name","requested_activity_name","reason","status","created_at"]
+  activityRequests:["current_activity_name","requested_activity_name","reason","status","created_at"],
+  activityAdditionRequests:["requested_activity_name","reason","status","created_at"]
  }[type]||[];
 
  let cols=preferred.filter(k=>rows.some(r=>Object.prototype.hasOwnProperty.call(r,k)));
  if(!cols.length)cols=Object.keys(rows[0]).filter(k=>typeof rows[0][k]!=="object").slice(0,6);
 
  let html="<table><thead><tr>"+cols.map(k=>`<th>${escapeHTML(columnLabels[k]||k)}</th>`).join("");
- if(actions&&["organizations","applications","subscriptions","activityRequests"].includes(type))html+="<th>الإجراءات</th>";
+ if(actions&&["organizations","applications","subscriptions","activityRequests","activityAdditionRequests"].includes(type))html+="<th>الإجراءات</th>";
  html+="</tr></thead><tbody>";
 
  rows.forEach(row=>{
@@ -487,7 +496,8 @@ function renderCurrentPage(){
   groups:["مجموعات الشركات","عرض مجموعات الشركات"],
   plans:["الخطط والاشتراكات","الخطط المتاحة في قاعدة البيانات"],
   activities:["الأنشطة التجارية","الأنشطة المعرفة في النظام"],
-   activityRequests:["طلبات تغيير النشاط","طلبات المؤسسات لتغيير نشاطها التجاري"]
+   activityRequests:["طلبات تغيير النشاط الأساسي","طلبات المؤسسات لتغيير نشاطها الأساسي"],
+   activityAdditionRequests:["طلبات إضافة نشاط","طلبات المؤسسات لإضافة أنشطة تجارية أخرى"]
  };
  const [title,desc]=pages[activePage];
  $("pageTitle").textContent=title;
@@ -503,7 +513,8 @@ function renderCurrentPage(){
    groups:["مجموعات الشركات","groups"],
    plans:["الخطط المتاحة","plans"],
    activities:["الأنشطة التجارية","activities"],
-    activityRequests:["طلبات تغيير النشاط","activityRequests"]
+    activityRequests:["طلبات تغيير النشاط الأساسي","activityRequests"],
+    activityAdditionRequests:["طلبات إضافة نشاط","activityAdditionRequests"]
   };
   const [label,key]=config[activePage];
   $("tableTitle").textContent=label;
@@ -639,6 +650,25 @@ async function reviewActivityChange(id,decision){
  },decision==="approved"?"تمت الموافقة على تغيير نشاط المؤسسة.":"تم رفض طلب تغيير النشاط.");
 }
 
+async function reviewActivityAddition(id,decision){
+ const record=dashboardData.activityAdditionRequests.find(x=>String(x.id)===String(id));
+ if(!record)throw new Error("لم يتم العثور على طلب إضافة النشاط.");
+ if(record.status!=="pending")throw new Error("تمت مراجعة هذا الطلب مسبقاً.");
+ let notes="";
+ if(decision==="approved"){
+  if(!confirm("تأكيد إضافة نشاط "+(record.requested_activity_name||"النشاط المطلوب")+" إلى المؤسسة؟"))return;
+ }else{
+  const value=prompt("أدخل سبب رفض طلب إضافة النشاط:");
+  if(value===null)return;
+  notes=value.trim();
+  if(!notes)throw new Error("سبب الرفض مطلوب.");
+  if(!confirm("تأكيد رفض طلب إضافة النشاط؟"))return;
+ }
+ await runRPC("oday_review_activity_addition_request",{
+  p_request_id:id,p_decision:decision,p_review_notes:notes||null
+ },decision==="approved"?"تمت الموافقة وإضافة النشاط للمؤسسة.":"تم رفض طلب إضافة النشاط.");
+}
+
 async function handleAction(action,id){
  try{
   if(action==="approve-application")await approveApplication(id);
@@ -647,6 +677,8 @@ async function handleAction(action,id){
   else if(action==="activate-subscription")await activateSubscription(id);
   else if(action==="approve-activity-change")await reviewActivityChange(id,"approved");
   else if(action==="reject-activity-change")await reviewActivityChange(id,"rejected");
+  else if(action==="approve-activity-addition")await reviewActivityAddition(id,"approved");
+  else if(action==="reject-activity-addition")await reviewActivityAddition(id,"rejected");
  }catch(error){
   showNotice("dashboardNotice",error.message||"حدث خطأ أثناء تنفيذ العملية.","error");
  }
