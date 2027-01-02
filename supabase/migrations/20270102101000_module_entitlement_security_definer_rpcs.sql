@@ -69,6 +69,10 @@ begin
         '  end if;';
     end if;
 
+    if position(v_old in v_def)=0 and r.guard_style='multi' then
+      v_old := replace(v_old, '.organization_id, array[', '.organization_id,array[');
+    end if;
+
     if position(v_old in v_def)=0 then
       raise exception 'Expected role guard not found in function %', r.function_name;
     end if;
