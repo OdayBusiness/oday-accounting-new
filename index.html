@@ -187,6 +187,7 @@ td{color:#dce5ee}
      <div class="stat"><span class="stat-icon">✉</span><div class="stat-label">طلبات الانضمام</div><div class="stat-value" id="appCount">—</div></div>
      <div class="stat"><span class="stat-icon">◈</span><div class="stat-label">الاشتراكات</div><div class="stat-value" id="subCount">—</div></div>
      <div class="stat"><span class="stat-icon">⌘</span><div class="stat-label">مجموعات الشركات</div><div class="stat-value" id="groupCount">—</div></div>
+     <div class="stat"><span class="stat-icon">⇄</span><div class="stat-label">طلبات تغيير النشاط المعلقة</div><div class="stat-value" id="activityRequestCount">—</div></div>
     </div>
     <div class="panel">
      <div class="panel-head"><h3>آخر المؤسسات المسجلة</h3><button class="btn secondary small" data-goto="organizations">عرض الكل</button></div>
@@ -357,6 +358,7 @@ async function refreshDashboard(){
  $("appCount").textContent=dashboardData.applications.length;
  $("subCount").textContent=dashboardData.subscriptions.length;
  $("groupCount").textContent=dashboardData.groups.length;
+  $("activityRequestCount").textContent=dashboardData.activityRequests.filter(r=>r.status==="pending").length;
  $("recentOrganizations").innerHTML=renderTable(dashboardData.organizations.slice(0,8),"organizations",false);
 
  $("dbState").textContent=errors.length?"بعض الجداول غير متاحة":"تم الاتصال";
