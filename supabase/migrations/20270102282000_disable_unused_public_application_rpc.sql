@@ -1,0 +1,1 @@
+revoke all on function public.oday_submit_organization_application(text,text,text,text,uuid,text,text) from public,anon,authenticated;
