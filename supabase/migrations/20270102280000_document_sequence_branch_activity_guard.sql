@@ -1,0 +1,4 @@
+drop trigger if exists document_sequences_activity_branch_context_guard on public.document_sequences;
+create trigger document_sequences_activity_branch_context_guard
+before insert or update on public.document_sequences
+for each row execute function public.oday_validate_branch_organization();
