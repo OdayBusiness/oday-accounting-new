@@ -499,6 +499,25 @@ create trigger trg_journal_lines_immutable
 before insert or update or delete on public.journal_lines
 for each row execute function public.oday_guard_posted_journal();
 
+create or replace function public.oday_guard_posted_journal_header()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if old.status in ('posted','reversed') then
+    raise exception 'Posted journal entries are immutable; create a reversal entry instead';
+  end if;
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_journal_header_immutable on public.journal_entries;
+create trigger trg_journal_header_immutable
+before update or delete on public.journal_entries
+for each row execute function public.oday_guard_posted_journal_header();
+
 alter table public.organization_settings enable row level security;
 alter table public.fiscal_years enable row level security;
 alter table public.fiscal_periods enable row level security;
