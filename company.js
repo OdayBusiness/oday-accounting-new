@@ -291,7 +291,7 @@ async function openCashVoucher(type){
  const receipt=type==="receipt";
  const pair=await Promise.all([
   db.from("cash_accounts").select("id,name").eq("organization_id",currentOrg.id).eq("is_active",true),
-  db.from("parties").select("id,name,party_type").eq("organization_id",currentOrg.id).eq("is_active",true).in("party_type",receipt?["customer","both"]:["supplier","both"]),
+  db.from("parties").select("id,name,party_type,receivable_account_id,payable_account_id").eq("organization_id",currentOrg.id).eq("is_active",true).in("party_type",receipt?["customer","both"]:["supplier","both"]),
   db.from("chart_of_accounts").select("id,account_code,name_ar,account_type").eq("organization_id",currentOrg.id).eq("is_active",true).eq("is_group",false).order("account_code")
  ]);
  pair.forEach(x=>{if(x.error)throw x.error;});
@@ -299,7 +299,7 @@ async function openCashVoucher(type){
  if(!cash.length)throw new Error("أنشئ صندوقاً أو حساباً بنكياً أولاً.");
  const partyOptions='<option value="">بدون طرف — حركة على حساب عام</option>'+parties.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("");
  const cashOptions=cash.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
- const accountOptions='<option value="">اختر الحساب المقابل</option>'+accounts.map(a=>'<option value="'+a.id+'">'+esc(a.account_code+" — "+a.name_ar)+'</option>').join("");
+ const controlIds=new Set(parties.flatMap(p=>[p.receivable_account_id,p.payable_account_id].filter(Boolean)));const generalAccounts=accounts.filter(a=>!controlIds.has(a.id)&&!["1200","2110"].includes(a.account_code));const accountOptions='<option value="">اختر الحساب المقابل</option>'+generalAccounts.map(a=>'<option value="'+a.id+'">'+esc(a.account_code+" — "+a.name_ar)+'</option>').join("");
  $("modalTitle").textContent=receipt?"سند قبض":"سند صرف";
  $("modalFields").innerHTML='<div class="form-grid">'+
  '<div class="field"><label>التاريخ</label><input id="cashDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></div>'+
