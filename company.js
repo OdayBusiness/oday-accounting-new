@@ -92,11 +92,13 @@ async function renderSettingsPage(){
  (activitiesResult.data||[]).forEach(a=>activityMap[a.id]=a);
  const changeRequests=changeRequestsResult.data||[];
  const activeActivities=activeActivitiesResult.data||[];
+ const primaryActivity=activeActivities.find(x=>x.is_primary);
+ const primaryActivityName=primaryActivity?(activityMap[primaryActivity.activity_type_id]?.name_ar||"—"):"—";
  const additionRequests=additionRequestsResult.data||[];
  const activeIds=new Set(activeActivities.map(x=>x.activity_type_id));
  const pendingAdditionIds=new Set(additionRequests.filter(x=>x.status==="pending").map(x=>x.requested_activity_type_id));
  let h='<section class="panel"><div class="panel-head"><h3>إعدادات المؤسسة</h3></div><div class="form-grid">';
- h+='<div class="field"><label>النشاط الأساسي المعتمد</label><input readonly value="'+esc(currentActivity?.name_ar||"—")+'"></div>';
+ h+='<div class="field"><label>النشاط الأساسي المعتمد</label><input readonly value="'+esc(primaryActivityName)+'"></div>';
  h+='<div class="field"><label>العملة الأساسية</label><input readonly value="'+esc(s.base_currency||currentOrg.currency_code||"—")+'"></div>';
  h+='<div class="field"><label>طريقة تقييم المخزون</label><input readonly value="'+esc(s.costing_method||"—")+'"></div>';
  h+='<div class="field"><label>بداية السنة المالية (الشهر)</label><input readonly value="'+esc(s.fiscal_year_start_month??"—")+'"></div>';
