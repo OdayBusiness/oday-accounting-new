@@ -345,11 +345,12 @@ $function$;
 revoke all on function public.oday_post_allocated_cash_transaction(uuid) from public,anon;
 grant execute on function public.oday_post_allocated_cash_transaction(uuid) to authenticated;
 
-create or replace view public.oday_party_open_items
+drop view if exists public.oday_party_open_items;
+create view public.oday_party_open_items
 with (security_invoker = true)
 as
 select i.organization_id,i.branch_id,'receivable'::text as item_type,i.id as source_document_id,
-  i.invoice_number as document_number,i.invoice_date as document_date,i.customer_id as party_id,
+  i.invoice_number::text as document_number,i.invoice_date as document_date,i.customer_id as party_id,
   i.currency_code,i.grand_total as document_total,
   case when i.payment_terms='cash' then i.grand_total else coalesce(a.allocated_total,0) end::numeric(20,6) as allocated_total,
   greatest(i.grand_total-case when i.payment_terms='cash' then i.grand_total else coalesce(a.allocated_total,0) end-coalesce(r.returned_total,0),0)::numeric(20,6) as open_amount,
@@ -370,7 +371,7 @@ left join (
 where i.status in ('posted','partially_paid','paid')
 union all
 select b.organization_id,b.branch_id,'payable'::text as item_type,b.id as source_document_id,
-  b.bill_number as document_number,b.bill_date as document_date,b.supplier_id as party_id,
+  b.bill_number::text as document_number,b.bill_date as document_date,b.supplier_id as party_id,
   b.currency_code,b.grand_total as document_total,
   case when b.payment_terms='cash' then b.grand_total else coalesce(a.allocated_total,0) end::numeric(20,6) as allocated_total,
   greatest(b.grand_total-case when b.payment_terms='cash' then b.grand_total else coalesce(a.allocated_total,0) end-coalesce(r.returned_total,0),0)::numeric(20,6) as open_amount,
@@ -391,7 +392,7 @@ left join (
 where b.status in ('posted','partially_paid','paid')
 union all
 select e.organization_id,e.branch_id,'payable'::text as item_type,e.id as source_document_id,
-  e.expense_number as document_number,e.expense_date as document_date,e.party_id,e.currency_code,
+  e.expense_number::text as document_number,e.expense_date as document_date,e.party_id,e.currency_code,
   (e.amount+coalesce(e.tax_amount,0))::numeric(20,6) as document_total,
   coalesce(a.allocated_total,0)::numeric(20,6) as allocated_total,
   greatest(e.amount+coalesce(e.tax_amount,0)-coalesce(a.allocated_total,0),0)::numeric(20,6) as open_amount,
