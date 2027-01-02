@@ -189,10 +189,10 @@ async function openInvoiceForm(kind){
 
 
 async function renderExpenseDataPage(rows){
- let h='<section class="panel"><div class="panel-head"><h3>المصروفات</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في المصروفات..."><button class="btn" id="addRecordBtn">مصروف جديد</button></div></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الضريبة</th><th>العملة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
- rows.forEach(r=>{h+='<tr><td>'+fmt(r.expense_number)+'</td><td>'+dt(r.expense_date)+'</td><td>'+fmt(r.description)+'</td><td>'+fmt(r.amount)+'</td><td>'+fmt(r.tax_amount)+'</td><td>'+esc(r.currency_code)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"?'<button class="btn small" data-post-expense="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';});
+ let h='<section class="panel"><div class="panel-head"><h3>المصروفات</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في المصروفات...">'+(canWrite()?'<button class="btn" id="addRecordBtn">مصروف جديد</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الضريبة</th><th>العملة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
+ rows.forEach(r=>{h+='<tr><td>'+fmt(r.expense_number)+'</td><td>'+dt(r.expense_date)+'</td><td>'+fmt(r.description)+'</td><td>'+fmt(r.amount)+'</td><td>'+fmt(r.tax_amount)+'</td><td>'+esc(r.currency_code)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"&&canWrite()?'<button class="btn small" data-post-expense="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';});
  h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;
- $("addRecordBtn").onclick=()=>openExpenseForm();
+ if(canWrite())$("addRecordBtn").onclick=()=>openExpenseForm();
  $("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
  document.querySelectorAll("[data-post-expense]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await db.rpc("oday_post_expense",{p_expense_id:b.dataset.postExpense});if(r.error)throw r.error;notice("تم ترحيل المصروف وربطه بالقيد النقدي أو الذمم.","success");await loadModule();}catch(e){notice(e.message||"تعذر ترحيل المصروف","error");b.disabled=false;}});
 }
@@ -415,9 +415,9 @@ async function openCashTransfer(){
 
 async function renderInventoryDocs(rows,kind){
  const adj=kind==="inventory_adjustments",title=adj?"تسويات المخزون":"تحويلات المخزون";
- let h='<section class="panel"><div class="panel-head"><h3>'+title+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث..."><button class="btn" id="addRecordBtn">إنشاء مستند</button></div></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>'+ (adj?"المستودع":"من مستودع")+'</th><th>'+(adj?"السبب":"إلى مستودع")+'</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
+ let h='<section class="panel"><div class="panel-head"><h3>'+title+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث...">'+(canWrite()?'<button class="btn" id="addRecordBtn">إنشاء مستند</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>'+ (adj?"المستودع":"من مستودع")+'</th><th>'+(adj?"السبب":"إلى مستودع")+'</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
  rows.forEach(r=>{h+='<tr><td>'+fmt(adj?r.adjustment_number:r.transfer_number)+'</td><td>'+dt(adj?r.adjustment_date:r.transfer_date)+'</td><td>'+fmt(adj?r.warehouse_id:r.source_warehouse_id)+'</td><td>'+fmt(adj?r.reason:r.destination_warehouse_id)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"?'<button class="btn small" data-post-stock="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';});
- h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;$("addRecordBtn").onclick=()=>adj?openInventoryAdjustmentForm():openInventoryTransferForm();
+ h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;if(canWrite())$("addRecordBtn").onclick=()=>adj?openInventoryAdjustmentForm():openInventoryTransferForm();
  $("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
  document.querySelectorAll("[data-post-stock]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const rpc=adj?"oday_post_inventory_adjustment":"oday_post_inventory_transfer",arg=adj?{p_adjustment_id:b.dataset.postStock}:{p_transfer_id:b.dataset.postStock};const r=await db.rpc(rpc,arg);if(r.error)throw r.error;notice("تم ترحيل المستند وتحديث المخزون والقيد المحاسبي.","success");await loadModule();}catch(e){notice(e.message||"تعذر الترحيل","error");b.disabled=false;}});
 }
@@ -446,9 +446,9 @@ async function openInventoryTransferForm(){
 
 
 async function renderProductionPage(rows){
- let h='<section class="panel"><div class="panel-head"><h3>أوامر الإنتاج</h3><div class="toolbar"><input id="filterRows" placeholder="بحث..."><button class="btn" id="addRecordBtn">أمر إنتاج جديد</button></div></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>المنتج التام</th><th>الكمية</th><th>التكلفة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
+ let h='<section class="panel"><div class="panel-head"><h3>أوامر الإنتاج</h3><div class="toolbar"><input id="filterRows" placeholder="بحث...">'+(canWrite()?'<button class="btn" id="addRecordBtn">أمر إنتاج جديد</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>المنتج التام</th><th>الكمية</th><th>التكلفة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
  rows.forEach(r=>{h+='<tr><td>'+fmt(r.order_number)+'</td><td>'+dt(r.order_date)+'</td><td>'+esc(r.finished_product_id)+'</td><td>'+fmt(r.output_quantity)+'</td><td>'+fmt(r.total_cost)+'</td><td>'+status(r.status)+'</td><td>'+(r.status==="draft"?'<button class="btn small" data-post-production="'+r.id+'">ترحيل</button>':"—")+'</td></tr>';});
- h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;$("addRecordBtn").onclick=()=>openProductionForm();
+ h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;if(canWrite())$("addRecordBtn").onclick=()=>openProductionForm();
  $("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
  document.querySelectorAll("[data-post-production]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await db.rpc("oday_post_production_order",{p_order_id:b.dataset.postProduction});if(r.error)throw r.error;notice("تم ترحيل أمر الإنتاج واحتساب تكلفة المنتج التام.","success");await loadModule();}catch(e){notice(e.message||"تعذر ترحيل أمر الإنتاج","error");b.disabled=false;}});
 }
@@ -666,10 +666,10 @@ async function openOpeningBalanceForm(){
 
 
 async function renderProductsPage(rows){
- let h='<section class="panel"><div class="panel-head"><h3>الأصناف والخدمات</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في الأصناف..."><button class="btn" id="addRecordBtn">إضافة صنف</button></div></div><div class="table-wrap"><table><thead><tr><th>الرمز</th><th>الباركود</th><th>الصنف</th><th>النوع</th><th>الوحدة</th><th>التكلفة</th><th>سعر البيع</th><th>المخزون</th><th>نقطة البيع</th><th>الإجراء</th></tr></thead><tbody>';
+ let h='<section class="panel"><div class="panel-head"><h3>الأصناف والخدمات</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في الأصناف...">'+(canWrite()?'<button class="btn" id="addRecordBtn">إضافة صنف</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>الرمز</th><th>الباركود</th><th>الصنف</th><th>النوع</th><th>الوحدة</th><th>التكلفة</th><th>سعر البيع</th><th>المخزون</th><th>نقطة البيع</th><th>الإجراء</th></tr></thead><tbody>';
  const stock=await db.from("oday_inventory_stock_summary").select("product_id,quantity_on_hand").eq("organization_id",currentOrg.id);if(stock.error)throw stock.error;const qty={};(stock.data||[]).forEach(x=>qty[x.product_id]=(qty[x.product_id]||0)+Number(x.quantity_on_hand||0));
  rows.forEach(x=>{h+='<tr><td>'+fmt(x.sku)+'</td><td>'+fmt(x.barcode)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.product_type)+'</td><td>'+esc(x.unit_name)+'</td><td>'+fmt(x.cost_price)+'</td><td>'+fmt(x.sale_price)+'</td><td>'+fmt(qty[x.id]||0)+'</td><td>'+status(x.is_visible_in_pos?"active":"closed")+'</td><td><button class="btn small '+(x.is_visible_in_pos?"secondary":"")+'" data-toggle-pos="'+x.id+'" data-visible="'+x.is_visible_in_pos+'">'+(x.is_visible_in_pos?"إخفاء من POS":"إظهار في POS")+'</button></td></tr>';});
- h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;$("addRecordBtn").onclick=()=>openCreateForm("products");
+ h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;if(canWrite())$("addRecordBtn").onclick=()=>openCreateForm("products");
  $("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
  document.querySelectorAll("[data-toggle-pos]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const next=b.dataset.visible!=="true";const r=await db.from("products").update({is_visible_in_pos:next}).eq("organization_id",currentOrg.id).eq("id",b.dataset.togglePos);if(r.error)throw r.error;notice(next?"تم إظهار الصنف في نقطة البيع.":"تم إخفاء الصنف من نقطة البيع دون حذفه.","success");await loadModule();}catch(e){notice(e.message||"تعذر تغيير ظهور الصنف","error");b.disabled=false;}});
 }
