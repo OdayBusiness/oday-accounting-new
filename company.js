@@ -70,11 +70,19 @@ async function loadActivityContext(activityId,persist){
    const requested=this.value,previous=selectedActivityId;
    try{await loadActivityContext(requested,true);}
    catch(error){
+    let message=error.message||"تعذر تبديل النشاط.";
     if(previous&&previous!==requested){
-     try{await db.rpc("oday_set_current_activity",{p_organization_id:currentOrg.id,p_activity_type_id:previous});}catch(_){}
-    }
-    this.value=previous;
-    notice(error.message||"تعذر تبديل النشاط.","error");
+     try{
+      const rollback=await db.rpc("oday_set_current_activity",{p_organization_id:currentOrg.id,p_activity_type_id:previous});
+      if(rollback.error)throw rollback.error;
+      await loadActivityContext(previous,false);
+      this.value=previous;
+     }catch(rollbackError){
+      this.value=selectedActivityId;
+      message+=" تعذر استعادة النشاط السابق: "+(rollbackError.message||"خطأ غير معروف");
+     }
+    }else this.value=selectedActivityId;
+    notice(message,"error");
    }
   };
  }
