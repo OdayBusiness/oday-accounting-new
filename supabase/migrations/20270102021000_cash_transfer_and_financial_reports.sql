@@ -149,7 +149,7 @@ select
   ca.account_code,
   ca.name_ar as account_name,
   ca.account_type,
-  sum(jl.credit-jl.debit) as net_amount
+  case when ca.account_type='revenue' then sum(jl.credit-jl.debit) else sum(jl.debit-jl.credit) end as net_amount
 from public.journal_lines jl
 join public.journal_entries je
   on je.id=jl.journal_entry_id and je.organization_id=jl.organization_id and je.status='posted'
