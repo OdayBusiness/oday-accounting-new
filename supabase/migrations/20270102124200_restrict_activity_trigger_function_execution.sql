@@ -1,0 +1,2 @@
+revoke all on function public.oday_ensure_activity_default_branch() from public,anon,authenticated;
+revoke all on function public.oday_sync_primary_organization_activity() from public,anon,authenticated;
