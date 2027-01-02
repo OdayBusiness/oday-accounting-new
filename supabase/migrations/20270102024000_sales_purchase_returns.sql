@@ -14,7 +14,7 @@ alter table public.organization_settings
 create table if not exists public.sales_returns (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete restrict,
-  branch_id uuid,
+  branch_id uuid references public.branches(id) on delete restrict,
   return_number bigint,
   return_date date not null default current_date,
   original_invoice_id uuid not null,
@@ -34,7 +34,6 @@ create table if not exists public.sales_returns (
   created_at timestamptz not null default now(),
   unique (organization_id,id),
   unique (organization_id,return_number),
-  foreign key (organization_id,branch_id) references public.branches(organization_id,id) on delete restrict,
   foreign key (organization_id,original_invoice_id) references public.sales_invoices(organization_id,id) on delete restrict,
   foreign key (organization_id,customer_id) references public.parties(organization_id,id) on delete restrict,
   foreign key (organization_id,cash_account_id) references public.cash_accounts(organization_id,id) on delete restrict,
