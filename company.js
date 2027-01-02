@@ -44,78 +44,109 @@ async function renderDashboard(){const vals=await Promise.all([countTable("parti
 function canWrite(){return ["owner","admin","accountant"].includes(currentRole);}
 function renderDataPage(rows,cols,canAdd){tableRows=rows||[];const writable=canWrite();let h='<section class="panel"><div class="panel-head"><h3>'+esc(meta[activeModule][0])+'</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في السجلات...">';if(canAdd&&writable)h+='<button class="btn" id="addRecordBtn">إضافة جديد</button>';h+='</div></div><div id="rowsTable">'+renderTable(tableRows,cols)+'</div></section>';$("pageContent").innerHTML=h;$("filterRows").oninput=function(){const q=this.value.toLowerCase();const filtered=tableRows.filter(r=>Object.values(r).some(v=>String(v??"").toLowerCase().includes(q)));$("rowsTable").innerHTML=renderTable(filtered,cols);};if(canAdd&&writable)$("addRecordBtn").onclick=function(){openCreateForm(activeModule);};}
 async function renderSettingsPage(){
- const [settingsResult,activitiesResult,requestsResult]=await Promise.all([
+ const [settingsResult,activitiesResult,changeRequestsResult,activeActivitiesResult,additionRequestsResult]=await Promise.all([
   db.from("organization_settings").select("base_currency,decimal_places,fiscal_year_start_month,costing_method,allow_negative_stock").eq("organization_id",currentOrg.id).maybeSingle(),
   db.from("activity_types").select("id,code,name_ar").eq("is_active",true).order("name_ar"),
-  db.from("organization_activity_requests").select("id,requested_activity_type_id,reason,status,review_notes,created_at,reviewed_at").eq("organization_id",currentOrg.id).order("created_at",{ascending:false}).limit(20)
+  db.from("organization_activity_requests").select("id,requested_activity_type_id,reason,status,review_notes,created_at,reviewed_at").eq("organization_id",currentOrg.id).order("created_at",{ascending:false}).limit(20),
+  db.from("organization_activities").select("activity_type_id,status,is_primary,activated_at").eq("organization_id",currentOrg.id).eq("status","active").order("is_primary",{ascending:false}),
+  db.from("organization_activity_addition_requests").select("id,requested_activity_type_id,reason,status,review_notes,created_at,reviewed_at").eq("organization_id",currentOrg.id).order("created_at",{ascending:false}).limit(20)
  ]);
- if(settingsResult.error)throw settingsResult.error;
- if(activitiesResult.error)throw activitiesResult.error;
- if(requestsResult.error)throw requestsResult.error;
+ for(const result of [settingsResult,activitiesResult,changeRequestsResult,activeActivitiesResult,additionRequestsResult])if(result.error)throw result.error;
  const s=settingsResult.data||{};
  const activityMap={};
  (activitiesResult.data||[]).forEach(a=>activityMap[a.id]=a);
- const requests=requestsResult.data||[];
+ const changeRequests=changeRequestsResult.data||[];
+ const activeActivities=activeActivitiesResult.data||[];
+ const additionRequests=additionRequestsResult.data||[];
+ const activeIds=new Set(activeActivities.map(x=>x.activity_type_id));
+ const pendingAdditionIds=new Set(additionRequests.filter(x=>x.status==="pending").map(x=>x.requested_activity_type_id));
  let h='<section class="panel"><div class="panel-head"><h3>إعدادات المؤسسة</h3></div><div class="form-grid">';
- h+='<div class="field"><label>النشاط الحالي المعتمد</label><input readonly value="'+esc(currentActivity?.name_ar||"—")+'"></div>';
+ h+='<div class="field"><label>النشاط الأساسي المعتمد</label><input readonly value="'+esc(currentActivity?.name_ar||"—")+'"></div>';
  h+='<div class="field"><label>العملة الأساسية</label><input readonly value="'+esc(s.base_currency||currentOrg.currency_code||"—")+'"></div>';
  h+='<div class="field"><label>طريقة تقييم المخزون</label><input readonly value="'+esc(s.costing_method||"—")+'"></div>';
  h+='<div class="field"><label>بداية السنة المالية (الشهر)</label><input readonly value="'+esc(s.fiscal_year_start_month??"—")+'"></div>';
  h+='<div class="field"><label>السماح بالمخزون السالب</label><input readonly value="'+(s.allow_negative_stock?"نعم":"لا")+'"></div>';
  h+='</div></section>';
- h+='<section class="panel"><div class="panel-head"><h3>طلب تغيير النشاط التجاري</h3></div>';
+
+ h+='<section class="panel"><div class="panel-head"><h3>الأنشطة المفعّلة للمؤسسة</h3></div>';
+ if(!activeActivities.length)h+='<div class="empty">سيظهر النشاط الأساسي هنا بعد تفعيل المؤسسة.</div>';
+ else{
+  h+='<div class="table-wrap"><table><thead><tr><th>النشاط</th><th>الصفة</th><th>تاريخ التفعيل</th></tr></thead><tbody>';
+  activeActivities.forEach(x=>{const a=activityMap[x.activity_type_id];h+='<tr><td>'+esc(a?.name_ar||"نشاط غير متاح")+'</td><td>'+(x.is_primary?"النشاط الأساسي":"نشاط إضافي معتمد")+'</td><td>'+dt(x.activated_at)+'</td></tr>';});
+  h+='</tbody></table></div>';
+ }
+ h+='</section>';
+
+ h+='<section class="panel"><div class="panel-head"><h3>طلب تغيير النشاط الأساسي</h3></div>';
  if(currentRole!=="owner"){
-  h+='<div class="empty">تقديم طلب تغيير النشاط متاح لمالك المؤسسة فقط. يمكن الاطلاع على النشاط الحالي أعلاه.</div>';
+  h+='<div class="empty">تقديم طلب تغيير النشاط الأساسي متاح لمالك المؤسسة فقط.</div>';
  }else{
-  h+='<p class="muted">اختيار نشاط آخر لا يتم مباشرة. أرسل طلباً يوضح السبب، ويظل النشاط الحالي فعالاً حتى يراجعه مالك المنصة ويوافق عليه.</p>';
-  const pending=requests.some(x=>x.status==="pending");
-  if(pending){
-   h+='<div class="notice show info">لديك طلب تغيير نشاط قيد المراجعة. انتظر قرار مالك المنصة قبل إرسال طلب جديد.</div>';
-  }else{
-   h+='<form id="activityRequestForm"><div class="form-grid"><div class="field"><label>النشاط المطلوب</label><select id="requestedActivity" required><option value="">اختر النشاط</option>';
+  h+='<p class="muted">يظل النشاط الحالي فعالاً حتى يراجع مالك المنصة الطلب ويوافق عليه.</p>';
+  const pending=changeRequests.some(x=>x.status==="pending");
+  if(pending)h+='<div class="notice show info">لديك طلب تغيير للنشاط الأساسي قيد المراجعة.</div>';
+  else{
+   h+='<form id="activityRequestForm"><div class="form-grid"><div class="field"><label>النشاط الأساسي المطلوب</label><select id="requestedActivity" required><option value="">اختر النشاط</option>';
    (activitiesResult.data||[]).filter(a=>a.id!==currentOrg.activity_type_id).forEach(a=>{h+='<option value="'+esc(a.id)+'">'+esc(a.name_ar)+'</option>';});
-   h+='</select></div><div class="field"><label>سبب التغيير</label><textarea id="activityRequestReason" required rows="3" placeholder="اشرح سبب طلب تغيير النشاط..."></textarea></div></div><button class="btn" type="submit">إرسال طلب للمراجعة</button></form>';
+   h+='</select></div><div class="field"><label>سبب التغيير</label><textarea id="activityRequestReason" required rows="3" placeholder="اشرح سبب تغيير النشاط الأساسي..."></textarea></div></div><button class="btn" type="submit">إرسال طلب تغيير النشاط</button></form>';
   }
  }
- h+='</section><section class="panel"><div class="panel-head"><h3>سجل طلبات تغيير النشاط</h3></div>';
- if(!requests.length)h+='<div class="empty">لا توجد طلبات تغيير نشاط.</div>';
+ h+='</section>';
+
+ h+='<section class="panel"><div class="panel-head"><h3>طلب إضافة نشاط آخر</h3></div>';
+ if(currentRole!=="owner"){
+  h+='<div class="empty">طلب إضافة نشاط آخر متاح لمالك المؤسسة فقط.</div>';
+ }else{
+  h+='<p class="muted">يمكنك طلب إضافة نشاط تجاري آخر إلى المؤسسة. لن تظهر أقسام النشاط الإضافي إلا بعد موافقة مالك المنصة.</p>';
+  h+='<form id="activityAdditionRequestForm"><div class="form-grid"><div class="field"><label>النشاط الإضافي المطلوب</label><select id="additionActivity" required><option value="">اختر النشاط</option>';
+  (activitiesResult.data||[]).filter(a=>!activeIds.has(a.id)&&!pendingAdditionIds.has(a.id)).forEach(a=>{h+='<option value="'+esc(a.id)+'">'+esc(a.name_ar)+'</option>';});
+  h+='</select></div><div class="field"><label>سبب الإضافة</label><textarea id="additionReason" required rows="3" placeholder="اشرح سبب إضافة النشاط..."></textarea></div></div><button class="btn" type="submit">إرسال طلب إضافة النشاط</button></form>';
+  if(!activitiesResult.data?.some(a=>!activeIds.has(a.id)&&!pendingAdditionIds.has(a.id)))h+='<div class="empty">لا توجد أنشطة أخرى متاحة للطلب حالياً.</div>';
+ }
+ h+='</section>';
+
+ h+='<section class="panel"><div class="panel-head"><h3>سجل طلبات الأنشطة</h3></div>';
+ const allRequests=[
+  ...changeRequests.map(x=>Object.assign({request_kind:"تغيير النشاط الأساسي"},x)),
+  ...additionRequests.map(x=>Object.assign({request_kind:"إضافة نشاط"},x))
+ ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(!allRequests.length)h+='<div class="empty">لا توجد طلبات أنشطة.</div>';
  else{
-  h+='<div class="table-wrap"><table><thead><tr><th>النشاط المطلوب</th><th>السبب</th><th>الحالة</th><th>ملاحظات المراجعة</th><th>تاريخ الطلب</th></tr></thead><tbody>';
-  requests.forEach(r=>{const a=activityMap[r.requested_activity_type_id];const st={pending:"قيد المراجعة",approved:"تمت الموافقة",rejected:"مرفوض"}[r.status]||r.status;h+='<tr><td>'+esc(a?.name_ar||"نشاط غير متاح")+'</td><td>'+esc(r.reason)+'</td><td>'+esc(st)+'</td><td>'+esc(r.review_notes||"—")+'</td><td>'+dt(r.created_at)+'</td></tr>';});
+  h+='<div class="table-wrap"><table><thead><tr><th>نوع الطلب</th><th>النشاط المطلوب</th><th>السبب</th><th>الحالة</th><th>ملاحظات المراجعة</th><th>تاريخ الطلب</th></tr></thead><tbody>';
+  allRequests.forEach(r=>{const a=activityMap[r.requested_activity_type_id];const st={pending:"قيد المراجعة",approved:"تمت الموافقة",rejected:"مرفوض"}[r.status]||r.status;h+='<tr><td>'+r.request_kind+'</td><td>'+esc(a?.name_ar||"نشاط غير متاح")+'</td><td>'+esc(r.reason)+'</td><td>'+esc(st)+'</td><td>'+esc(r.review_notes||"—")+'</td><td>'+dt(r.created_at)+'</td></tr>';});
   h+='</tbody></table></div>';
  }
  h+='</section>';
  $("pageContent").innerHTML=h;
- const form=$("activityRequestForm");
- if(form)form.onsubmit=async e=>{
+
+ const changeForm=$("activityRequestForm");
+ if(changeForm)changeForm.onsubmit=async e=>{
   e.preventDefault();
-  const button=form.querySelector("button[type=submit]");
+  const button=changeForm.querySelector("button[type=submit]");
   button.disabled=true;
   try{
-   const activityId=$("requestedActivity").value;
-   const reason=$("activityRequestReason").value.trim();
+   const activityId=$("requestedActivity").value,reason=$("activityRequestReason").value.trim();
    if(!activityId||!reason)throw new Error("اختر النشاط واكتب سبب الطلب.");
    const result=await db.rpc("oday_request_activity_change",{p_organization_id:currentOrg.id,p_requested_activity_type_id:activityId,p_reason:reason});
    if(result.error)throw result.error;
-   notice("تم إرسال طلب تغيير النشاط إلى مالك المنصة للمراجعة.","success");
+   notice("تم إرسال طلب تغيير النشاط الأساسي للمراجعة.","success");
    await renderSettingsPage();
-  }catch(error){
-   notice(error.message||"تعذر إرسال الطلب.","error");
-   button.disabled=false;
-  }
+  }catch(error){notice(error.message||"تعذر إرسال الطلب.","error");button.disabled=false;}
  };
-}
-async function renderInventoryPage(){
- const [summaryResult,warehouseResult]=await Promise.all([
-  db.from("oday_inventory_stock_summary").select("*").eq("organization_id",currentOrg.id).order("product_name").limit(300),
-  db.from("inventory_valuation_by_warehouse").select("*").eq("organization_id",currentOrg.id).order("warehouse_name").limit(500)
- ]);
- if(summaryResult.error)throw summaryResult.error;
- if(warehouseResult.error)throw warehouseResult.error;
- const summary=summaryResult.data||[],byWarehouse=warehouseResult.data||[];
- let h='<section class="panel"><div class="panel-head"><h3>ملخص المخزون حسب الصنف</h3></div>'+renderTable(summary,["sku","product_name","quantity_on_hand","weighted_average_cost","inventory_value","minimum_quantity","below_minimum","is_visible_in_pos"])+'</section>';
- h+='<section class="panel"><div class="panel-head"><h3>تفصيل المخزون حسب المستودع</h3></div>'+renderTable(byWarehouse,["warehouse_name","sku","product_name","quantity_on_hand","weighted_average_cost","estimated_inventory_value","negative_stock_warning"])+'</section>';
- $("pageContent").innerHTML=h;
+
+ const additionForm=$("activityAdditionRequestForm");
+ if(additionForm)additionForm.onsubmit=async e=>{
+  e.preventDefault();
+  const button=additionForm.querySelector("button[type=submit]");
+  button.disabled=true;
+  try{
+   const activityId=$("additionActivity").value,reason=$("additionReason").value.trim();
+   if(!activityId||!reason)throw new Error("اختر النشاط واكتب سبب الإضافة.");
+   const result=await db.rpc("oday_request_activity_addition",{p_organization_id:currentOrg.id,p_requested_activity_type_id:activityId,p_reason:reason});
+   if(result.error)throw result.error;
+   notice("تم إرسال طلب إضافة النشاط إلى مالك المنصة.","success");
+   await renderSettingsPage();
+  }catch(error){notice(error.message||"تعذر إرسال الطلب.","error");button.disabled=false;}
+ };
 }
 async function loadModule(){clearNotice();setPage();$("pageContent").innerHTML='<section class="panel"><div class="empty">جارٍ تحميل البيانات...</div></section>';try{if(activeModule==="dashboard")return await renderDashboard();if(activeModule==="customers"||activeModule==="suppliers"){const k=activeModule==="customers"?"customer":"supplier";const pair=await Promise.all([db.from("parties").select("id,name,party_type,phone,email,tax_number,is_active,created_at").eq("organization_id",currentOrg.id).in("party_type",[k,"both"]).order("created_at",{ascending:false}).limit(150),db.from("oday_party_ledger_balances").select("*").eq("organization_id",currentOrg.id)]);if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;const bm={};(pair[1].data||[]).forEach(x=>bm[x.party_id]=x);const rows=(pair[0].data||[]).map(p=>Object.assign({},p,{balance:k==="customer"?Number(bm[p.id]?.receivable_balance||0):Number(bm[p.id]?.payable_balance||0)}));return renderDataPage(rows,["name","party_type","phone","email","balance","tax_number","is_active"],true);}if(activeModule==="inventory")return renderInventoryPage();if(activeModule==="financial_reports")return renderReports();if(activeModule==="settings")return renderSettingsPage();const cfg={products:["products",["sku","barcode","name","product_type","unit_name","cost_price","sale_price","minimum_quantity","is_visible_in_pos","is_active"],true],warehouses:["warehouses",["name","code","branch_id","is_active"],true],inventory:["oday_inventory_stock_summary",["sku","product_name","quantity_on_hand","weighted_average_cost","inventory_value","minimum_quantity","below_minimum","is_visible_in_pos"],false],sales:["sales_invoices",["invoice_number","invoice_date","customer_id","payment_terms","currency_code","grand_total","status"],true],purchases:["purchase_bills",["bill_number","bill_date","supplier_id","payment_terms","currency_code","grand_total","status"],true],sales_returns:["sales_returns",["return_number","return_date","original_invoice_id","customer_id","grand_total","refund_method","status"],true],purchase_returns:["purchase_returns",["return_number","return_date","original_bill_id","supplier_id","grand_total","refund_method","status"],true],inventory_adjustments:["inventory_adjustments",["adjustment_number","adjustment_date","warehouse_id","reason","status"],true],inventory_transfers:["inventory_transfers",["transfer_number","transfer_date","source_warehouse_id","destination_warehouse_id","status"],true],cash:["oday_cash_account_balances",["code","name","account_kind","balance"],false],expenses:["expenses",["expense_number","expense_date","description","amount","tax_amount","currency_code","status"],true],employees:["employees",["full_name","phone","email","pay_basis","base_pay","hire_date","is_active"],true],production:["production_orders",["order_number","order_date","finished_product_id","output_quantity","total_cost","status"],true],bills_of_materials:["product_boms",["name","finished_product_id","version","is_active","created_at"],true],chart_of_accounts:["chart_of_accounts",["account_code","name_ar","account_type","normal_balance","is_group","is_active"],true],tax_codes:["tax_codes",["code","name_ar","rate","is_recoverable","sales_tax_account_id","purchase_tax_account_id","effective_from","effective_to","is_active"],true],exchange_rates:["organization_currency_rates",["currency_code","rate_date","rate_to_base","created_at"],true],journal_entries:["journal_entries",["entry_number","entry_date","reference","description","status"],true],payroll:["oday_payroll_payment_status",["period_start","period_end","total_net","paid_amount","outstanding_amount","payment_status"],false],settings:["organization_settings",["base_currency","fiscal_year_start_month","costing_method","allow_negative_stock","payroll_expense_account_id","payroll_payable_account_id"],false]};if(!cfg[activeModule]){notice("القسم غير متاح لهذا النشاط.","error");return;}const c=cfg[activeModule];let q=db.from(c[0]).select("*").eq("organization_id",currentOrg.id).limit(150);if(c[0]==="organization_settings")q=q.limit(1);const r=await q;if(r.error)throw r.error;
 if(activeModule==="sales"||activeModule==="purchases")return renderInvoiceDataPage(r.data||[],activeModule);
