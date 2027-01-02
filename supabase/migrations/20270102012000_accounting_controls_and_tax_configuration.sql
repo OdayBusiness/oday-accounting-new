@@ -7,7 +7,7 @@ create table if not exists public.document_sequences (
   next_value bigint not null default 1 check (next_value > 0),
   padding smallint not null default 6 check (padding between 1 and 18),
   updated_at timestamptz not null default now(),
-  foreign key (organization_id,branch_id) references public.branches(organization_id,id) on delete restrict
+  check (branch_id is null or branch_id <> '00000000-0000-0000-0000-000000000000'::uuid)
 );
 
 create unique index if not exists document_sequences_scope_uidx
