@@ -120,7 +120,8 @@ begin
 
   for v_line in
     select l.*, p.inventory_account_id, p.product_type, tc.rate as configured_tax_rate,
-           tc.is_recoverable, tc.is_inclusive, tc.tax_account_id
+           tc.is_recoverable, tc.is_inclusive, tc.tax_account_id,
+           tc.is_active as tax_is_active, tc.effective_from, tc.effective_to
     from public.purchase_bill_lines l
     join public.products p on p.id=l.product_id and p.organization_id=l.organization_id
     left join public.tax_codes tc on tc.id=l.tax_code_id and tc.organization_id=l.organization_id
@@ -140,7 +141,10 @@ begin
     v_tax_amount := round(v_net*v_line.tax_rate/100,6);
     if v_line.tax_rate>0 then
       if v_line.tax_code_id is null or v_line.configured_tax_rate is null or v_line.configured_tax_rate<>v_line.tax_rate
-         or v_line.is_inclusive then raise exception 'Purchase tax code is missing, mismatched, or inclusive'; end if;
+         or v_line.is_inclusive or not coalesce(v_line.tax_is_active,false)
+         or v_bill.bill_date < v_line.effective_from
+         or (v_line.effective_to is not null and v_bill.bill_date > v_line.effective_to)
+         then raise exception 'Purchase tax code is inactive, out of date, mismatched, or inclusive'; end if;
       if v_line.is_recoverable and v_line.tax_account_id is null then raise exception 'Recoverable purchase tax requires a configured tax account'; end if;
       if v_line.is_recoverable then v_recoverable_tax:=v_recoverable_tax+v_tax_amount;
       else v_nonrecoverable_tax:=v_nonrecoverable_tax+v_tax_amount; end if;
@@ -308,7 +312,8 @@ begin
 
   for v_line in
     select l.*,p.product_type,p.revenue_account_id,p.inventory_account_id,p.cogs_account_id,
-      tc.rate as configured_tax_rate,tc.is_inclusive,tc.tax_account_id
+      tc.rate as configured_tax_rate,tc.is_inclusive,tc.tax_account_id,
+      tc.is_active as tax_is_active,tc.effective_from,tc.effective_to
     from public.sales_invoice_lines l
     join public.products p on p.id=l.product_id and p.organization_id=l.organization_id
     left join public.tax_codes tc on tc.id=l.tax_code_id and tc.organization_id=l.organization_id
@@ -319,7 +324,9 @@ begin
     if v_line.discount>v_line.quantity*v_line.unit_price then raise exception 'Sales line discount exceeds gross line value'; end if;
     if v_line.tax_rate>0 then
       if v_line.tax_code_id is null or v_line.configured_tax_rate is null or v_line.configured_tax_rate<>v_line.tax_rate
-        or v_line.is_inclusive or v_line.tax_account_id is null then
+        or v_line.is_inclusive or v_line.tax_account_id is null or not coalesce(v_line.tax_is_active,false)
+        or v_invoice.invoice_date < v_line.effective_from
+        or (v_line.effective_to is not null and v_invoice.invoice_date > v_line.effective_to) then
         raise exception 'Sales tax code must be active, exclusive, rate-matched, and linked to a tax account';
       end if;
     elsif v_line.tax_code_id is not null and v_line.configured_tax_rate<>0 then
@@ -417,28 +424,43 @@ begin
     v_line_no:=v_line_no+1;
   end loop;
 
-  if v_cogs>0 then
-    select coalesce(p.cogs_account_id,(select id from public.chart_of_accounts where organization_id=v_invoice.organization_id and account_code='5100' and is_active and not is_group))
-    into v_cogs_account
-    from public.products p
-    join public.sales_invoice_lines l on l.product_id=p.id and l.organization_id=p.organization_id
-    where l.invoice_id=v_invoice.id and l.organization_id=v_invoice.organization_id
-    limit 1;
-    if v_cogs_account is null then raise exception 'Cost-of-goods-sold account is not configured'; end if;
-    insert into public.journal_lines(organization_id,journal_entry_id,line_number,account_id,description,debit,credit)
-    values(v_invoice.organization_id,v_entry_id,v_line_no,v_cogs_account,'Cost of goods sold',round(v_cogs,6),0);
-    v_line_no:=v_line_no+1;
+  for v_line in
+    select coalesce(p.cogs_account_id,
+      (select id from public.chart_of_accounts where organization_id=v_invoice.organization_id and account_code='5100' and is_active and not is_group)) as account_id,
+      sum(im.quantity_out*im.unit_cost) as amount
+    from public.inventory_movements im
+    join public.products p on p.id=im.product_id and p.organization_id=im.organization_id
+    where im.organization_id=v_invoice.organization_id
+      and im.source_module='sales_invoice' and im.source_id=v_invoice.id
+    group by coalesce(p.cogs_account_id,
+      (select id from public.chart_of_accounts where organization_id=v_invoice.organization_id and account_code='5100' and is_active and not is_group))
+  loop
+    if v_line.account_id is null then raise exception 'Cost-of-goods-sold account is not configured'; end if;
+    if v_line.amount>0 then
+      insert into public.journal_lines(organization_id,journal_entry_id,line_number,account_id,description,debit,credit)
+      values(v_invoice.organization_id,v_entry_id,v_line_no,v_line.account_id,'Cost of goods sold',round(v_line.amount,6),0);
+      v_line_no:=v_line_no+1;
+    end if;
+  end loop;
 
-    select coalesce(p.inventory_account_id,(select id from public.chart_of_accounts where organization_id=v_invoice.organization_id and account_code='1300' and is_active and not is_group))
-    into v_inventory_account
-    from public.products p
-    join public.sales_invoice_lines l on l.product_id=p.id and l.organization_id=p.organization_id
-    where l.invoice_id=v_invoice.id and l.organization_id=v_invoice.organization_id
-    limit 1;
-    if v_inventory_account is null then raise exception 'Inventory account is not configured'; end if;
-    insert into public.journal_lines(organization_id,journal_entry_id,line_number,account_id,description,debit,credit)
-    values(v_invoice.organization_id,v_entry_id,v_line_no,v_inventory_account,'Inventory cost relieved',0,round(v_cogs,6));
-  end if;
+  for v_line in
+    select coalesce(p.inventory_account_id,
+      (select id from public.chart_of_accounts where organization_id=v_invoice.organization_id and account_code='1300' and is_active and not is_group)) as account_id,
+      sum(im.quantity_out*im.unit_cost) as amount
+    from public.inventory_movements im
+    join public.products p on p.id=im.product_id and p.organization_id=im.organization_id
+    where im.organization_id=v_invoice.organization_id
+      and im.source_module='sales_invoice' and im.source_id=v_invoice.id
+    group by coalesce(p.inventory_account_id,
+      (select id from public.chart_of_accounts where organization_id=v_invoice.organization_id and account_code='1300' and is_active and not is_group))
+  loop
+    if v_line.account_id is null then raise exception 'Inventory account is not configured'; end if;
+    if v_line.amount>0 then
+      insert into public.journal_lines(organization_id,journal_entry_id,line_number,account_id,description,debit,credit)
+      values(v_invoice.organization_id,v_entry_id,v_line_no,v_line.account_id,'Inventory cost relieved',0,round(v_line.amount,6));
+      v_line_no:=v_line_no+1;
+    end if;
+  end loop;
 
   perform public.oday_post_journal_entry(v_entry_id);
   update public.sales_invoices set status='posted',journal_entry_id=v_entry_id where id=v_invoice.id;
