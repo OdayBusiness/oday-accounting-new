@@ -36,8 +36,7 @@ AS $function$
     else false end)
   )
  );
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.oday_validate_activity_references_trigger()
  RETURNS trigger
@@ -108,8 +107,7 @@ begin
  end case;
  return new;
 end;
-$function$
-
+$function$;
 
 do $$
 declare t text;
