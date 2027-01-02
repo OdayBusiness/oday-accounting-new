@@ -67,9 +67,15 @@ async function loadActivityContext(activityId,persist){
   switcher.value=selectedActivityId;
   switcher.classList.toggle("hidden",organizationActivities.length<2);
   switcher.onchange=async function(){
-   const requested=this.value;
+   const requested=this.value,previous=selectedActivityId;
    try{await loadActivityContext(requested,true);}
-   catch(error){this.value=selectedActivityId;notice(error.message||"تعذر تبديل النشاط.","error");}
+   catch(error){
+    if(previous&&previous!==requested){
+     try{await db.rpc("oday_set_current_activity",{p_organization_id:currentOrg.id,p_activity_type_id:previous});}catch(_){}
+    }
+    this.value=previous;
+    notice(error.message||"تعذر تبديل النشاط.","error");
+   }
   };
  }
  activeModule="dashboard";renderNavigation();await loadModule();
