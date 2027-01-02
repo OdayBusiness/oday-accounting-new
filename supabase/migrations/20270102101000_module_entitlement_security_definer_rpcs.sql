@@ -44,6 +44,7 @@ begin
     if v_def is null then
       raise exception 'Required function not found: %', r.function_name;
     end if;
+    if position('oday_has_module_access' in v_def)>0 then continue; end if;
 
     if r.guard_style='simple' then
       v_old := format(
