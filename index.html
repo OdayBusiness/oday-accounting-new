@@ -594,15 +594,29 @@ async function handleAction(action,id){
 
 async function enterApp(user){
  currentUser=user;
- try{
-  await verifyPlatformAdmin(user);
+ const {data:admin,error:adminError}=await db.from("platform_admins")
+  .select("user_id").eq("user_id",user.id).maybeSingle();
+
+ if(!adminError&&admin){
   showApp();
   await refreshDashboard();
- }catch(error){
-  await db.auth.signOut();
-  currentUser=null;
-  showAuth(error.message,"error");
+  return;
  }
+
+ const {data:members,error:memberError}=await db.from("organization_members")
+  .select("organization_id,role,status")
+  .eq("user_id",user.id)
+  .eq("status","active");
+
+ if(memberError){
+  showAuth("تعذر التحقق من عضوية المؤسسة: "+memberError.message,"error");
+  return;
+ }
+ if(!members||!members.length){
+  showAuth("هذا الحساب غير مرتبط بمؤسسة مفعّلة. يلزم قبول الدعوة وتفعيل الاشتراك أولاً.","error");
+  return;
+ }
+ window.location.replace("company.html");
 }
 
 $("loginForm").addEventListener("submit",async e=>{
