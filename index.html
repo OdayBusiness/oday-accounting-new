@@ -169,6 +169,7 @@ td{color:#dce5ee}
    <button class="nav" data-page="groups">⌘ مجموعات الشركات</button>
    <button class="nav" data-page="plans">◇ الخطط والاشتراكات</button>
    <button class="nav" data-page="activities">▤ الأنشطة التجارية</button>
+    <button class="nav" data-page="activityRequests">⇄ طلبات تغيير النشاط</button>
   </aside>
 
   <main class="main">
@@ -231,7 +232,8 @@ let dashboardData={
  subscriptions:[],
  groups:[],
  plans:[],
- activities:[]
+ activities:[],
+ activityRequests:[]
 };
 
 const $=id=>document.getElementById(id);
@@ -322,7 +324,8 @@ async function refreshDashboard(){
   ["subscriptions","subscriptions"],
   ["groups","company_groups"],
   ["plans","subscription_plans"],
-  ["activities","activity_types"]
+  ["activities","activity_types"],
+  ["activityRequests","organization_activity_requests"]
  ];
 
  const results=await Promise.allSettled(requests.map(x=>loadTable(x[1])));
@@ -338,7 +341,10 @@ async function refreshDashboard(){
   }
  });
 
- $("orgCount").textContent=dashboardData.organizations.length;
+ const activityMap={};
+  dashboardData.activities.forEach(a=>activityMap[a.id]=a.name_ar);
+  dashboardData.activityRequests=dashboardData.activityRequests.map(r=>Object.assign({},r,{current_activity_name:activityMap[r.current_activity_type_id]||"—",requested_activity_name:activityMap[r.requested_activity_type_id]||"—"}));
+  $("orgCount").textContent=dashboardData.organizations.length;
  $("appCount").textContent=dashboardData.applications.length;
  $("subCount").textContent=dashboardData.subscriptions.length;
  $("groupCount").textContent=dashboardData.groups.length;
@@ -409,6 +415,10 @@ function rowActions(row,type){
   if(String(row.status||"").toLowerCase()!=="pending")return "—";
   return `<button class="btn small" data-action="activate-subscription" data-id="${id}">تفعيل اشتراك</button>`;
  }
+ if(type==="activityRequests"){
+  if(row.status!=="pending")return "—";
+  return `<button class="btn small" data-action="approve-activity-change" data-id="${id}">موافقة</button> <button class="btn danger small" data-action="reject-activity-change" data-id="${id}">رفض</button>`;
+ }
  return "—";
 }
 
@@ -421,14 +431,15 @@ function renderTable(rows,type,actions=true){
   subscriptions:["plan_name","status","payment_status","starts_at","expires_at"],
   groups:["name","legal_name","country","is_active","created_at"],
   plans:["name_ar","code","price","billing_period","max_branches","max_users","is_active"],
-  activities:["name_ar","name_en","code","is_active"]
+  activities:["name_ar","name_en","code","is_active"],
+  activityRequests:["current_activity_name","requested_activity_name","reason","status","created_at"]
  }[type]||[];
 
  let cols=preferred.filter(k=>rows.some(r=>Object.prototype.hasOwnProperty.call(r,k)));
  if(!cols.length)cols=Object.keys(rows[0]).filter(k=>typeof rows[0][k]!=="object").slice(0,6);
 
  let html="<table><thead><tr>"+cols.map(k=>`<th>${escapeHTML(columnLabels[k]||k)}</th>`).join("");
- if(actions&&["organizations","applications","subscriptions"].includes(type))html+="<th>الإجراءات</th>";
+ if(actions&&["organizations","applications","subscriptions","activityRequests"].includes(type))html+="<th>الإجراءات</th>";
  html+="</tr></thead><tbody>";
 
  rows.forEach(row=>{
@@ -449,7 +460,8 @@ function renderCurrentPage(){
   subscriptions:["الاشتراكات","متابعة وتفعيل اشتراكات المؤسسات"],
   groups:["مجموعات الشركات","عرض مجموعات الشركات"],
   plans:["الخطط والاشتراكات","الخطط المتاحة في قاعدة البيانات"],
-  activities:["الأنشطة التجارية","الأنشطة المعرفة في النظام"]
+  activities:["الأنشطة التجارية","الأنشطة المعرفة في النظام"],
+   activityRequests:["طلبات تغيير النشاط","طلبات المؤسسات لتغيير نشاطها التجاري"]
  };
  const [title,desc]=pages[activePage];
  $("pageTitle").textContent=title;
@@ -464,7 +476,8 @@ function renderCurrentPage(){
    subscriptions:["الاشتراكات","subscriptions"],
    groups:["مجموعات الشركات","groups"],
    plans:["الخطط المتاحة","plans"],
-   activities:["الأنشطة التجارية","activities"]
+   activities:["الأنشطة التجارية","activities"],
+    activityRequests:["طلبات تغيير النشاط","activityRequests"]
   };
   const [label,key]=config[activePage];
   $("tableTitle").textContent=label;
@@ -581,12 +594,33 @@ async function activateSubscription(id){
  },"تم تفعيل الاشتراك بنجاح.");
 }
 
+async function reviewActivityChange(id,decision){
+ const record=dashboardData.activityRequests.find(x=>String(x.id)===String(id));
+ if(!record)throw new Error("لم يتم العثور على طلب تغيير النشاط.");
+ if(record.status!=="pending")throw new Error("هذا الطلب تمت مراجعته مسبقاً.");
+ let notes="";
+ if(decision==="approved"){
+  if(!confirm("تأكيد الموافقة على تغيير نشاط المؤسسة إلى: "+(record.requested_activity_name||"النشاط المطلوب")+"؟\nسيصبح النشاط الجديد معتمداً فور الموافقة."))return;
+ }else{
+  const value=prompt("أدخل سبب رفض طلب تغيير النشاط:");
+  if(value===null)return;
+  notes=value.trim();
+  if(!notes)throw new Error("سبب الرفض مطلوب.");
+  if(!confirm("تأكيد رفض طلب تغيير النشاط؟"))return;
+ }
+ await runRPC("oday_review_activity_change_request",{
+  p_request_id:id,p_decision:decision,p_review_notes:notes||null
+ },decision==="approved"?"تمت الموافقة على تغيير نشاط المؤسسة.":"تم رفض طلب تغيير النشاط.");
+}
+
 async function handleAction(action,id){
  try{
   if(action==="approve-application")await approveApplication(id);
   else if(action==="approve-organization")await approveOrganization(id);
   else if(action==="suspend-organization")await suspendOrganization(id);
   else if(action==="activate-subscription")await activateSubscription(id);
+  else if(action==="approve-activity-change")await reviewActivityChange(id,"approved");
+  else if(action==="reject-activity-change")await reviewActivityChange(id,"rejected");
  }catch(error){
   showNotice("dashboardNotice",error.message||"حدث خطأ أثناء تنفيذ العملية.","error");
  }
