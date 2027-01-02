@@ -1,0 +1,1 @@
+revoke all on function public.oday_clone_activity_accounting_setup(uuid,uuid,uuid) from public,anon,authenticated;
