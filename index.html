@@ -548,15 +548,8 @@ async function activateSubscription(id){
  const orgId=record.organization_id;
  if(!orgId)throw new Error("لا يوجد رقم مؤسسة مرتبط بهذا الاشتراك.");
 
- const plans=dashboardData.plans.filter(p=>p.is_active);
- if(!plans.length)throw new Error("لا توجد خطط نشطة.");
-
- const planList=plans.map(p=>`${p.code} — ${p.name_ar} — ID: ${p.id}`).join("\n");
- const planCode=prompt("اختر رمز الخطة:\n"+planList);
- if(planCode===null)return;
-
- const plan=plans.find(p=>p.code===planCode.trim());
- if(!plan)throw new Error("رمز الخطة غير صحيح.");
+ const plan=dashboardData.plans.find(p=>p.id===record.plan_id&&p.is_active);
+ if(!plan)throw new Error("الخطة المرتبطة بهذا الاشتراك غير موجودة أو غير نشطة.");
 
  const start=prompt("تاريخ بداية الاشتراك بصيغة YYYY-MM-DD:",new Date().toISOString().slice(0,10));
  if(start===null)return;
