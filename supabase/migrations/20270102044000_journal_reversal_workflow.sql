@@ -12,7 +12,7 @@ on public.journal_entries(organization_id,reversal_of_entry_id)
 where reversal_of_entry_id is not null;
 
 create or replace function public.oday_reverse_journal_entry(
-  p_original_entry_id uuid,
+  p_entry_id uuid,
   p_reversal_date date,
   p_description text default null
 )
@@ -32,7 +32,7 @@ begin
   if p_reversal_date is null then raise exception 'Reversal date is required'; end if;
 
   select * into v_original from public.journal_entries
-  where id=p_original_entry_id for update;
+  where id=p_entry_id for update;
   if not found then raise exception 'Original journal entry not found'; end if;
   if not public.oday_has_org_role(v_original.organization_id,array['owner','admin','accountant']::text[]) then
     raise exception 'Access denied';
