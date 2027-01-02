@@ -503,7 +503,7 @@ create or replace function public.oday_guard_posted_journal_header()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $guard$
 begin
   if old.status in ('posted','reversed') then
     raise exception 'Posted journal entries are immutable; create a reversal entry instead';
@@ -511,7 +511,7 @@ begin
   if tg_op = 'DELETE' then return old; end if;
   return new;
 end;
-$;
+$guard$;
 
 drop trigger if exists trg_journal_header_immutable on public.journal_entries;
 create trigger trg_journal_header_immutable
