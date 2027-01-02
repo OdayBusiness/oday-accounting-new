@@ -63,6 +63,11 @@ async function loadActivityContext(activityId,persist){
   switcher.innerHTML=organizationActivities.map(a=>'<option value="'+esc(a.activity_type_id)+'">'+esc(a.name_ar||a.code||"نشاط")+(a.is_primary?" (أساسي)":"")+'</option>').join("");
   switcher.value=selectedActivityId;
   switcher.classList.toggle("hidden",organizationActivities.length<2);
+  switcher.onchange=async function(){
+   const requested=this.value;
+   try{await loadActivityContext(requested,true);}
+   catch(error){this.value=selectedActivityId;notice(error.message||"تعذر تبديل النشاط.","error");}
+  };
  }
  activeModule="dashboard";renderNavigation();await loadModule();
 }
