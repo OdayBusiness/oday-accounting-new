@@ -54,10 +54,13 @@ async function loadActivityContext(activityId,persist){
  $("activityLabel").textContent=currentActivity.name_ar||"نشاط المؤسسة";
  const pair=await Promise.all([
   db.from("branches").select("id,name,branch_code,is_active,activity_type_id").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_active",true).order("name"),
-  db.from("oday_organization_modules").select("module_code").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_enabled",true)
+  db.from("oday_organization_modules").select("module_code").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).eq("is_enabled",true),
+  db.from("organization_settings").select("base_currency,decimal_places,fiscal_year_start_month,costing_method,allow_negative_stock").eq("organization_id",currentOrg.id).eq("activity_type_id",selectedActivityId).maybeSingle()
  ]);
- if(pair[0].error)throw pair[0].error;if(pair[1].error)throw pair[1].error;
+ for(const result of pair)if(result.error)throw result.error;
  branches=pair[0].data||[];modules=[...new Set((pair[1].data||[]).map(x=>x.module_code))];
+ if(pair[2].data?.base_currency)currentOrg.currency_code=pair[2].data.base_currency;
+ currentActivity.settings=pair[2].data||null;
  const switcher=$("activitySwitcher");
  if(switcher){
   switcher.innerHTML=organizationActivities.map(a=>'<option value="'+esc(a.activity_type_id)+'">'+esc(a.name_ar||a.code||"نشاط")+(a.is_primary?" (أساسي)":"")+'</option>').join("");
