@@ -27,7 +27,7 @@ async function getMemberships(user){
 }
 async function initialize(){const session=await db.auth.getSession();if(session.error)throw session.error;if(!session.data.session||!session.data.session.user){window.location.replace("index.html");return;}sessionUser=session.data.session.user;$("userEmail").textContent=sessionUser.email||"";validOrganizations=await getMemberships(sessionUser);if(!validOrganizations.length){$("pageTitle").textContent="الحساب غير مفعّل";$("pageDesc").textContent="يلزم أن تكون العضوية نشطة والاشتراك سارياً.";notice("لا توجد مؤسسة نشطة مرتبطة بهذا الحساب، أو أن الاشتراك غير مدفوع أو منتهي. راجع مالك المنصة.","error");return;}if(validOrganizations.length>1){$("orgSwitcher").classList.remove("hidden");$("orgSwitcher").innerHTML=validOrganizations.map((m,i)=>'<option value="'+i+'">'+esc(m.organization.name)+'</option>').join("");$("orgSwitcher").onchange=function(){selectOrganization(Number(this.value));};}await selectOrganization(0);}
 async function selectOrganization(index){
- const m=validOrganizations[index];currentOrg=m.organization;currentRole=m.role;currentActivity=m.activity;
+ const m=validOrganizations[index];currentOrg=m.organization;currentOrg.default_currency_code=currentOrg.default_currency_code||currentOrg.currency_code;currentRole=m.role;currentActivity=m.activity;
  $("orgName").textContent=currentOrg.name;
  const pair=await Promise.all([
   db.from("organization_activities").select("activity_type_id,is_primary,status").eq("organization_id",currentOrg.id).eq("status","active"),
@@ -59,7 +59,7 @@ async function loadActivityContext(activityId,persist){
  ]);
  for(const result of pair)if(result.error)throw result.error;
  branches=pair[0].data||[];modules=[...new Set((pair[1].data||[]).map(x=>x.module_code))];
- if(pair[2].data?.base_currency)currentOrg.currency_code=pair[2].data.base_currency;
+ currentOrg.currency_code=pair[2].data?.base_currency||currentOrg.default_currency_code||currentOrg.currency_code;
  currentActivity.settings=pair[2].data||null;
  const switcher=$("activitySwitcher");
  if(switcher){
