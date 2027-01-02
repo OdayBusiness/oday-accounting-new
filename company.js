@@ -448,8 +448,8 @@ async function openReturnForm(kind){if(!canWrite()){notice("ليس لديك صل
 async function renderCashPage(){
  const pair=await Promise.all([
   db.from("oday_cash_account_balances").select("*").eq("organization_id",currentOrg.id),
-  db.from("oday_party_open_items").select("*").eq("organization_id",currentOrg.id).gt("open_amount",0).limit(150),
-  db.from("cash_transactions").select("id,transaction_date,transaction_type,reference,description,amount,currency_code,status,party_id").eq("organization_id",currentOrg.id).order("transaction_date",{ascending:false}).limit(60)
+  db.from("oday_party_open_items").select("*").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).gt("open_amount",0).limit(150),
+  db.from("cash_transactions").select("id,transaction_date,transaction_type,reference,description,amount,currency_code,status,party_id").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).order("transaction_date",{ascending:false}).limit(60)
  ]);
  pair.forEach(x=>{if(x.error)throw x.error;});
  const balances=pair[0].data||[],items=pair[1].data||[],txs=pair[2].data||[];
@@ -620,7 +620,7 @@ async function openProductionForm(){if(!canWrite()){notice("ليس لديك صل
 
 
 async function renderPayrollPage(){
- const pair=await Promise.all([db.from("payroll_runs").select("*").eq("organization_id",currentOrg.id).order("period_start",{ascending:false}),db.from("oday_payroll_payment_status").select("*").eq("organization_id",currentOrg.id)]);
+ const pair=await Promise.all([db.from("payroll_runs").select("*").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).order("period_start",{ascending:false}),db.from("oday_payroll_payment_status").select("*").eq("organization_id",currentOrg.id)]);
  pair.forEach(x=>{if(x.error)throw x.error;});const runs=pair[0].data||[],statuses=pair[1].data||[],map={};statuses.forEach(x=>map[x.payroll_run_id]=x);
  let h='<section class="panel"><div class="panel-head"><h3>دورات الرواتب</h3>'+(canWrite()?'<button class="btn" id="newPayrollRun">إنشاء دورة رواتب</button>':'')+'</div><div class="table-wrap"><table><thead><tr><th>من</th><th>إلى</th><th>إجمالي الأجور</th><th>الاستقطاعات</th><th>الصافي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>';
  runs.forEach(r=>{const p=map[r.id]||{};h+='<tr><td>'+dt(r.period_start)+'</td><td>'+dt(r.period_end)+'</td><td>'+fmt(r.total_gross)+'</td><td>'+fmt(r.total_deductions)+'</td><td>'+fmt(r.total_net)+'</td><td>'+fmt(p.paid_amount||0)+'</td><td>'+fmt(p.outstanding_amount??r.total_net)+'</td><td>'+status(r.status)+'</td><td>'+(canWrite()&&r.status==="draft"?'<button class="btn small" data-rebuild-payroll="'+r.id+'">إعادة احتساب</button> <button class="btn small secondary" data-post-payroll="'+r.id+'">ترحيل</button>':(canWrite()&&Number(p.outstanding_amount||0)>0?'<button class="btn small" data-pay-payroll="'+r.id+'" data-outstanding="'+Number(p.outstanding_amount||r.total_net)+'">سداد</button>':status("paid")))+'</td></tr>';});
@@ -649,7 +649,7 @@ async function openPayrollPayment(runId,outstanding){if(!canWrite()){notice("ل�
 
 
 async function renderJournalPage(){
- const r=await db.from("journal_entries").select("*").eq("organization_id",currentOrg.id).order("entry_date",{ascending:false}).limit(150);if(r.error)throw r.error;const rows=r.data||[];
+ const r=await db.from("journal_entries").select("*").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).order("entry_date",{ascending:false}).limit(150);if(r.error)throw r.error;const rows=r.data||[];
  let h='<section class="panel"><div class="panel-head"><h3>القيود اليومية</h3><div class="toolbar"><input id="filterRows" placeholder="بحث في القيود...">'+(canWrite()?'<button class="btn" id="newJournal">قيد جديد</button>':'')+'</div></div><div class="table-wrap"><table><thead><tr><th>رقم القيد</th><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>العملة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
  rows.forEach(x=>{h+='<tr><td>'+fmt(x.entry_number)+'</td><td>'+dt(x.entry_date)+'</td><td>'+fmt(x.reference)+'</td><td>'+fmt(x.description)+'</td><td>'+esc(x.currency_code)+'</td><td>'+status(x.status)+'</td><td>'+(canWrite()&&x.status==="draft"?'<button class="btn small" data-post-journal="'+x.id+'">ترحيل</button>':canWrite()&&x.status==="posted"&&x.source_module==="manual_journal"?'<button class="btn secondary small" data-reverse-journal="'+x.id+'">قيد عكسي</button>':"—")+'</td></tr>';});
  h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;if(canWrite())$("newJournal").onclick=()=>openJournalForm();$("filterRows").oninput=function(){const q=this.value.toLowerCase();Array.from(document.querySelectorAll("#pageContent tbody tr")).forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none");};
@@ -726,7 +726,7 @@ async function renderFiscalPeriodsPage(){
 
 
 async function renderOpeningBalancesPage(){
- const r=await db.from("opening_balance_batches").select("*").eq("organization_id",currentOrg.id).order("effective_date",{ascending:false});if(r.error)throw r.error;const rows=r.data||[];
+ const r=await db.from("opening_balance_batches").select("*").eq("organization_id",currentOrg.id).in("branch_id",branches.map(b=>b.id)).order("effective_date",{ascending:false});if(r.error)throw r.error;const rows=r.data||[];
  let h='<section class="panel"><div class="panel-head"><h3>الأرصدة الافتتاحية</h3>'+(canWrite()?'<button class="btn" id="newOpeningBatch">دفعة أرصدة افتتاحية</button>':'')+'</div><div class="table-wrap"><table><thead><tr><th>رقم الدفعة</th><th>تاريخ الأرصدة</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>';
  rows.forEach(x=>{h+='<tr><td>'+fmt(x.batch_number)+'</td><td>'+dt(x.effective_date)+'</td><td>'+fmt(x.description)+'</td><td>'+fmt(x.total_debit)+'</td><td>'+fmt(x.total_credit)+'</td><td>'+status(x.status)+'</td><td>'+(canWrite()&&x.status==="draft"?'<button class="btn small" data-post-opening="'+x.id+'">ترحيل</button>':"—")+'</td></tr>';});
  h+='</tbody></table></div></section>';$("pageContent").innerHTML=h;if(canWrite())$("newOpeningBatch").onclick=()=>openOpeningBalanceForm();
