@@ -199,3 +199,93 @@ as $function$
 $function$;
 revoke all on function public.oday_has_module_access(uuid,text) from public,anon;
 grant execute on function public.oday_has_module_access(uuid,text) to authenticated;
+
+-- Resolve the selected activity for the signed-in organization member.
+create or replace function public.oday_current_activity_id(p_organization_id uuid)
+returns uuid language sql stable security definer set search_path=''
+as $function$
+  select coalesce(
+    (select c.activity_type_id from public.organization_activity_contexts c
+     where c.organization_id=p_organization_id and c.user_id=(select auth.uid())),
+    (select o.activity_type_id from public.organizations o where o.id=p_organization_id and o.status='active')
+  )
+  where auth.uid() is not null
+    and public.oday_is_org_member(p_organization_id)
+    and public.oday_has_valid_subscription(p_organization_id)
+    and exists(
+      select 1 from public.organization_activities oa
+      where oa.organization_id=p_organization_id
+        and oa.activity_type_id=coalesce(
+          (select c.activity_type_id from public.organization_activity_contexts c
+           where c.organization_id=p_organization_id and c.user_id=(select auth.uid())),
+          (select o.activity_type_id from public.organizations o where o.id=p_organization_id)
+        ) and oa.status='active'
+    );
+$function$;
+revoke all on function public.oday_current_activity_id(uuid) from public,anon;
+grant execute on function public.oday_current_activity_id(uuid) to authenticated;
+
+create or replace function public.oday_branch_matches_current_activity(p_organization_id uuid,p_branch_id uuid)
+returns boolean language sql stable security definer set search_path=''
+as $function$
+  select coalesce(public.oday_is_platform_admin(),false)
+    or (p_branch_id is not null and exists(
+      select 1 from public.branches b
+      where b.id=p_branch_id and b.organization_id=p_organization_id and b.is_active=true
+        and b.activity_type_id=public.oday_current_activity_id(p_organization_id)
+    ));
+$function$;
+revoke all on function public.oday_branch_matches_current_activity(uuid,uuid) from public,anon;
+grant execute on function public.oday_branch_matches_current_activity(uuid,uuid) to authenticated;
+
+drop policy if exists branches_selected_activity_scope on public.branches;
+create policy branches_selected_activity_scope on public.branches as restrictive for all to authenticated
+using (public.oday_is_platform_admin() or activity_type_id=public.oday_current_activity_id(organization_id))
+with check (public.oday_is_platform_admin() or activity_type_id=public.oday_current_activity_id(organization_id));
+
+do $block$
+declare t text;
+begin
+  foreach t in array array[
+    'cash_accounts','cash_transactions','document_sequences','employees','expenses',
+    'inventory_adjustments','inventory_movements','inventory_transfers','journal_entries',
+    'opening_balance_batches','payroll_runs','production_orders','purchase_bills',
+    'purchase_returns','sales_invoices','sales_returns','warehouses'
+  ] loop
+    execute format('drop policy if exists %I on public.%I',t||'_selected_activity_scope',t);
+    execute format(
+      'create policy %I on public.%I as restrictive for all to authenticated using (public.oday_branch_matches_current_activity(organization_id,branch_id)) with check (public.oday_branch_matches_current_activity(organization_id,branch_id))',
+      t||'_selected_activity_scope',t
+    );
+  end loop;
+end
+$block$;
+
+do $block$
+declare r record;
+begin
+  for r in
+    select * from (values
+      ('cash_transaction_allocations','cash_transactions','cash_transaction_id'),
+      ('inventory_adjustment_lines','inventory_adjustments','adjustment_id'),
+      ('inventory_transfer_lines','inventory_transfers','transfer_id'),
+      ('journal_lines','journal_entries','journal_entry_id'),
+      ('opening_balance_lines','opening_balance_batches','batch_id'),
+      ('payroll_items','payroll_runs','payroll_run_id'),
+      ('payroll_run_payments','payroll_runs','payroll_run_id'),
+      ('production_order_lines','production_orders','production_order_id'),
+      ('purchase_bill_lines','purchase_bills','bill_id'),
+      ('purchase_return_lines','purchase_returns','purchase_return_id'),
+      ('sales_invoice_lines','sales_invoices','invoice_id'),
+      ('sales_return_lines','sales_returns','sales_return_id')
+    ) as x(child_table,parent_table,parent_fk)
+  loop
+    execute format('drop policy if exists %I on public.%I',r.child_table||'_selected_activity_scope',r.child_table);
+    execute format(
+      'create policy %I on public.%I as restrictive for all to authenticated using (public.oday_is_platform_admin() or exists (select 1 from public.%I p where p.id=%I.%I and p.organization_id=%I.organization_id and public.oday_branch_matches_current_activity(p.organization_id,p.branch_id))) with check (public.oday_is_platform_admin() or exists (select 1 from public.%I p where p.id=%I.%I and p.organization_id=%I.organization_id and public.oday_branch_matches_current_activity(p.organization_id,p.branch_id)))',
+      r.child_table||'_selected_activity_scope',r.child_table,r.parent_table,r.child_table,r.parent_fk,r.child_table,
+      r.parent_table,r.child_table,r.parent_fk,r.child_table
+    );
+  end loop;
+end
+$block$;
